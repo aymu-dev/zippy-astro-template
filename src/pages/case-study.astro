@@ -1,0 +1,16 @@
+---
+// Stories. Content: src/content/case-study.ts. Brand, menus and footer: src/data/site.ts.
+import SiteLayout from '../layouts/SiteLayout.astro';
+import PageHeading from '../sections/page-heading/PageHeading.astro';
+import StatRow from '../sections/stat-row/StatRow.astro';
+import StoryGrid from '../sections/story-grid/StoryGrid.astro';
+import CtaBand from '../sections/cta-band/CtaBand.astro';
+import * as page from '../content/case-study';
+---
+
+<SiteLayout {...page.seo}>
+  <PageHeading {...page.heading} />
+  <StatRow {...page.stats} />
+  <StoryGrid {...page.stories} />
+  <CtaBand {...page.cta} />
+</SiteLayout>

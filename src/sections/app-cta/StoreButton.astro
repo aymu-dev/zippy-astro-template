@@ -1,0 +1,41 @@
+---
+/**
+ * One app store button: a near-black rounded tile with an original white glyph
+ * (a download arrow or a shopping bag), a small uppercase kicker and the store
+ * name. It lifts 2px on hover (not with reduced motion).
+ */
+export interface Props {
+  kicker: string;
+  label: string;
+  href: string;
+  icon: 'download' | 'bag';
+}
+
+const { kicker, label, href, icon } = Astro.props;
+---
+
+<a
+  class="inline-flex h-[3.625rem] w-[9.6875rem] items-center gap-[0.625rem] rounded-[0.5rem] bg-(--color-ink-strong,#070b18) px-[0.875rem] text-(--color-accent-ink,#ffffff) no-underline [transition:transform_0.2s,background-color_0.2s] hover:bg-(--color-ink,#0c1523) hover:[transform:translateY(-2px)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent-ink,#ffffff) motion-reduce:hover:[transform:none] min-[810px]:w-[11.3125rem] min-[810px]:px-4"
+  href={href}
+>
+  <svg class="size-6 flex-none min-[810px]:size-7" viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
+    {
+      icon === 'download' ? (
+        <>
+          <circle cx="14" cy="14" r="12" fill="none" stroke="currentColor" stroke-width="2" />
+          <path d="M14 7.5v10M9.5 13.5 14 18l4.5-4.5M9 21h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </>
+      ) : (
+        <>
+          <path d="M5 9h18l-1.4 15H6.4z" fill="currentColor" />
+          <path d="M10 11V7.5a4 4 0 0 1 8 0V11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          <path class="stroke-(--color-ink-strong,#070b18)" d="M10.5 15.5 14 19l3.5-3.5" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </>
+      )
+    }
+  </svg>
+  <span class="block text-left">
+    <span class="block text-[0.5rem] leading-[1.2] font-medium tracking-[0.08em] whitespace-nowrap uppercase min-[810px]:text-[0.5625rem] min-[810px]:tracking-[0.12em]">{kicker}</span>
+    <span class="block text-[1.1875rem] leading-[1.15] font-medium tracking-[-0.02em] min-[810px]:text-[1.375rem]">{label}</span>
+  </span>
+</a>

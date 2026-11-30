@@ -1,0 +1,37 @@
+---
+/**
+ * One feature icon, drawn as inline SVG in token colours. `kind` sets the look:
+ *   dot    36px ink line icon over a 33px green dot (box 51 × 46)
+ *   tile   20px accent icon in a 40px soft accent circle
+ */
+import { icons, type IconName } from './icons';
+
+export interface Props {
+  kind: 'dot' | 'tile';
+  name?: IconName;
+}
+
+const { kind, name = 'sliders' } = Astro.props;
+const paths = icons[name] ?? icons.sliders;
+const stroke = { fill: 'none', stroke: 'currentColor', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } as const;
+---
+
+{
+  kind === 'dot' && (
+    <span class="relative block h-[2.875rem] w-[3.1875rem] flex-none" aria-hidden="true">
+      <span class="absolute right-0 bottom-0 size-[2.0625rem] rounded-full bg-(--color-success,#2bd38b)" />
+      <svg class="absolute top-0 left-0 size-9 text-(--color-ink,#0c1523)" viewBox="0 0 24 24" width="36" height="36">
+        {paths.map((d) => <path d={d} {...stroke} stroke-width="1.3" />)}
+      </svg>
+    </span>
+  )
+}
+{
+  kind === 'tile' && (
+    <span class="grid size-10 flex-none place-items-center rounded-full bg-(--color-accent-soft,#edebff) text-(--color-accent,#4c3cff)" aria-hidden="true">
+      <svg class="size-5" viewBox="0 0 24 24" width="20" height="20">
+        {paths.map((d) => <path d={d} {...stroke} stroke-width="1.9" />)}
+      </svg>
+    </span>
+  )
+}

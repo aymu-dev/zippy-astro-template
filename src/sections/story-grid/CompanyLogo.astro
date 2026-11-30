@@ -1,0 +1,34 @@
+---
+/**
+ * An invented company logo: a two-colour glyph from logos.ts and the company
+ * name as a bold deep ink-blue wordmark ending in an accent dot. With `src`,
+ * the given logo image is shown instead.
+ */
+import { glyphs, type Glyph } from './logos';
+
+export interface Props {
+  name: string;
+  glyph?: Glyph;
+  /** Logo image URL; replaces the drawn glyph and wordmark. */
+  src?: string;
+}
+
+const { name, glyph = 'slant', src } = Astro.props;
+const [first, ...rest] = glyphs[glyph];
+---
+
+{
+  src ? (
+    <img class="block h-[1.4375rem] w-auto" src={src} alt={name} height="23" loading="lazy" />
+  ) : (
+    <span class="inline-flex h-[1.4375rem] items-center gap-2 text-(--color-ink-strong,#070b18)">
+      <svg class="h-[1.4375rem] w-[1.9375rem] flex-none" viewBox="0 0 32 24" aria-hidden="true">
+        <path class="fill-(--color-accent,#4c3cff)" d={first} />
+        {rest.map((d) => <path class="fill-current" d={d} />)}
+      </svg>
+      <span class="text-[1.375rem] leading-none font-bold tracking-[-0.04em]">
+        {name}<span class="text-(--color-accent,#4c3cff)">.</span>
+      </span>
+    </span>
+  )
+}

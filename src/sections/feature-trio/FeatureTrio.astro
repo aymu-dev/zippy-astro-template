@@ -1,0 +1,73 @@
+---
+/**
+ * Feature trio: three short features in a row, each with an icon, a title and
+ * a line of text, in one of two layouts (`layout`, see variants.ts): `dot`
+ * (default) puts an ink line icon over a green dot above the title; `tile` puts
+ * an accent icon in a soft round tile left of a smaller title. On phones both
+ * stack into one centred column with the icon above the title.
+ *
+ * Styling is Tailwind utilities only; every layout is a literal class map in
+ * variants.ts. Colours and fonts read the theme tokens with a fallback, so the
+ * section also works in a project without them. SectionMotion.tsx (a React
+ * island, client:idle) fades the items in from 60px lower, one after another;
+ * without JavaScript they simply show.
+ */
+import SectionMotion from './SectionMotion';
+import FeatureIcon from './FeatureIcon.astro';
+import { motion } from './motion-classes';
+import { layouts, type Layout } from './variants';
+import { defaultItems } from './content';
+import type { IconName } from './icons';
+
+export interface Feature {
+  /** Icon name from icons.ts. */
+  icon?: IconName;
+  title: string;
+  text: string;
+}
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Layout; see the component comment. */
+  layout?: Layout;
+  /** Element of each feature title (h3 under a page's h2 sections). */
+  titleLevel?: 'h2' | 'h3';
+  /** Visually hidden section heading for screen readers; empty omits it. */
+  srTitle?: string;
+  /** The features (three in a row). */
+  items?: Feature[];
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const { id, layout = 'dot', titleLevel = 'h3', srTitle = 'Features', items = defaultItems, class: className } = Astro.props;
+
+const look = layouts[layout];
+const ItemTitle = titleLevel;
+---
+
+<section
+  class:list={['font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#0c1523)', look.root, className]}
+  data-section="zippy-feature-trio"
+  data-layout={layout}
+  id={id}
+>
+  <div class={look.inner}>
+    {srTitle && <h2 class="sr-only">{srTitle}</h2>}
+    <ul class:list={['m-0 list-none p-0', look.list]}>
+      {
+        items.map((f) => (
+          <li class:list={[look.item, motion.rise]} data-item="feature" data-enter data-stagger="features">
+            <FeatureIcon kind={look.icon} name={f.icon} />
+            <div class={look.body}>
+              <ItemTitle class={look.title}>{f.title}</ItemTitle>
+              <p class={look.text}>{f.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <SectionMotion client:idle />
+</section>

@@ -1,0 +1,143 @@
+---
+/**
+ * Mockup split: a product mockup drawn in HTML/SVG on one side and a gradient
+ * title, a paragraph and optional check items or a button on the other.
+ *
+ * `mockup` picks the drawing (./mockups/) and with it the geometry of the row
+ * (column widths, side, padding and gaps in variants.ts `layout`):
+ *   bank        grey "money hub" panel with a dark bank card and transfer rows
+ *   jobs        hiring statistics bar chart with stat tiles
+ *   candidates  candidate list window with a floating "job views" card
+ *   trial       trial progress card
+ * The mockup always comes first in the markup (it is on top on phones) and is
+ * aria-hidden; from 1200px `layout` moves it to the right where needed.
+ * Below 810px the fixed-size drawing is scaled with CSS zoom.
+ *
+ * Styling is Tailwind utilities only, plus one @keyframes in the <style>
+ * below (the idle float of floating cards). Colours, fonts and radii read the
+ * theme tokens with a fallback. No shadows, no borders: mockup cards are set
+ * apart by tone. SectionMotion.tsx (React island, client:idle) runs the
+ * entrances: the mockup slides in from its side, the copy rises.
+ */
+import BankPanel from './mockups/BankPanel.astro';
+import CandidateList from './mockups/CandidateList.astro';
+import JobStats from './mockups/JobStats.astro';
+import TrialCard from './mockups/TrialCard.astro';
+import CheckItem from './CheckItem.astro';
+import SectionMotion from './SectionMotion';
+import { motion } from './motion-classes';
+import { defaultItems, defaultTitle, type CheckItem as Item, type Link, type MockupKind } from './content';
+import { button, buttonArrow, heading, layout, paragraph, toneBg } from './variants';
+
+export type { CheckItem as Item, Link, MockupKind } from './content';
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Heading element for the title. */
+  headingLevel?: 'h2' | 'h3';
+  /** Which product mockup to draw; it also sets the row's geometry. */
+  mockup?: MockupKind;
+  /** Section background: white or the pale grey-blue band. */
+  tone?: 'white' | 'band';
+  /** Title, one item per line at desktop width (lines rewrap on phones). */
+  title?: string[];
+  /** Paragraph under the title; empty hides it. */
+  text?: string;
+  /** Check-marked items under the copy. */
+  items?: Item[];
+  /** Button under the copy; null hides it. */
+  cta?: Link | null;
+  /** Avatar photo URLs for the people inside the mockup (in order); without them neutral circles are drawn. */
+  avatars?: string[];
+  /** Product name printed inside the mockup (the bank card). */
+  brand?: string;
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const {
+  id,
+  headingLevel = 'h2',
+  mockup = 'bank',
+  tone = 'white',
+  title = defaultTitle,
+  text = '',
+  items = mockup === 'bank' ? defaultItems : [],
+  cta = null,
+  avatars = [],
+  brand = 'Zippy',
+  class: className,
+} = Astro.props;
+
+const Heading = headingLevel;
+const ItemTitle = headingLevel === 'h2' ? 'h3' : 'h4';
+const l = layout[mockup];
+const mockupLeft = mockup !== 'candidates';
+---
+
+<section
+  class:list={['overflow-hidden font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#0c1523)', toneBg[tone], l.pad, className]}
+  data-section="zippy-mockup-split"
+  id={id}
+>
+  <div class:list={['mx-auto grid w-[min(78.75rem,100%_-_3.75rem)] gap-10', l.grid]}>
+    <div class:list={['flex justify-center min-[1200px]:block', l.side, mockupLeft ? motion.fromLeft : motion.fromRight]} data-enter aria-hidden="true">
+      <div class:list={['w-max', l.media]}>
+        {mockup === 'bank' && <BankPanel brand={brand} />}
+        {mockup === 'jobs' && <JobStats avatars={avatars} />}
+        {mockup === 'candidates' && <CandidateList avatars={avatars} />}
+        {mockup === 'trial' && <TrialCard avatars={avatars} />}
+      </div>
+    </div>
+    <div class:list={['min-w-0', l.copy]}>
+      <div>
+        <Heading class:list={[heading, motion.rise]} data-enter>
+          {
+            title.map((line, i) => (
+              <>
+                {i > 0 && (
+                  <>
+                    <br class="max-[1199px]:hidden" />{' '}
+                  </>
+                )}
+                {line}
+              </>
+            ))
+          }
+        </Heading>
+        {text && <p class:list={[paragraph, l.textGap, l.text, motion.rise]} data-enter>{text}</p>}
+      </div>
+      {
+        items.length > 0 && (
+          <ul class:list={['m-0 grid list-none gap-[1.875rem] p-0 min-[1200px]:gap-[2.5625rem]', l.moreGap]}>
+            {items.map((item) => <CheckItem title={item.title} text={item.text} as={ItemTitle} />)}
+          </ul>
+        )
+      }
+      {
+        cta && (
+          <p class:list={['mb-0', l.moreGap, motion.rise]} data-enter>
+            <a class={button} href={cta.href}>
+              {cta.label}
+              <svg class={buttonArrow} width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" />
+              </svg>
+            </a>
+          </p>
+        )
+      }
+    </div>
+  </div>
+  <SectionMotion client:idle />
+</section>
+
+<style>
+  /* Idle float of the floating mockup cards (6s, named by the animate utility in variants.ts
+     `float`): drifts 8px up and back. Reduced motion turns it off with motion-reduce:animate-none. */
+  @keyframes zippy-mockup-split-float {
+    50% {
+      translate: 0 -8px;
+    }
+  }
+</style>

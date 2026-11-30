@@ -1,0 +1,175 @@
+---
+/**
+ * Story body: a grey band with a narrow facts sidebar on the left (About with
+ * a website link, Industry, Features used; small uppercase labels, groups
+ * divided by hairline rules) and the article on the right: headings,
+ * paragraphs, bullet lists and one wide rounded photo, in the order given by
+ * `blocks`. On phones the sidebar sits above the article.
+ *
+ * Styling is Tailwind utilities only. Colours, fonts and radii read the theme
+ * tokens with a fallback. SectionMotion.tsx (client:idle) lets the sidebar
+ * slide in from 60px left and the article blocks rise 60px as they scroll in;
+ * the photo zooms 1.03 on hover. Without JavaScript or with reduced motion
+ * everything shows in place.
+ */
+import SectionMotion from './SectionMotion';
+import { motion } from './motion-classes';
+import { defaultBlocks, defaultFacts, defaultLabels, type Block, type Facts } from './content';
+
+export type { Block, Facts } from './content';
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Heading element of the article headings. */
+  headingLevel?: 'h2' | 'h3';
+  /** Sidebar facts; a missing group is left out. */
+  facts?: Facts;
+  /** Sidebar group labels. */
+  labels?: { about: string; industry: string; features: string };
+  /** Article blocks in order; `{ type: 'photo' }` places the photo. */
+  blocks?: Block[];
+  /** The wide article photo; omit for a neutral photo slot. */
+  photo?: { src: string; alt: string };
+  /** Accessible name of the sidebar. */
+  factsLabel?: string;
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const {
+  id,
+  headingLevel = 'h2',
+  facts = defaultFacts,
+  labels = defaultLabels,
+  blocks = defaultBlocks,
+  photo,
+  factsLabel = 'Company facts',
+  class: className,
+} = Astro.props;
+
+const Heading = headingLevel;
+const label = 'm-0 text-[0.75rem] leading-[1.6] tracking-[-0.01875rem] text-(--color-ink-muted,#3b4147) uppercase';
+const value = 'm-0 text-[1rem] leading-[1.6] tracking-[-0.01875rem] text-(--color-ink,#0c1523)';
+const group = 'border-b border-solid border-(--color-line,#e6e9ee) py-[1.75rem] first:pt-0';
+const link =
+  'rounded-[2px] transition-[color] duration-200 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent,#4c3cff)';
+---
+
+<section
+  class:list={[
+    'bg-(--color-surface,#f5f7f9) py-[3.75rem] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#0c1523) min-[810px]:pt-[7.25rem] min-[810px]:pb-[7.9375rem]',
+    className,
+  ]}
+  data-section="zippy-post-body"
+  id={id}
+>
+  <div
+    class="mx-auto grid w-[min(78.75rem,100%_-_3.75rem)] grid-cols-1 gap-y-[7.1875rem] min-[1000px]:grid-cols-[17.125rem_minmax(0,1fr)] min-[1000px]:gap-x-[4rem] min-[1200px]:gap-x-[7.0625rem]"
+  >
+    <aside class:list={['max-w-[17.125rem]', motion.fromLeft]} aria-label={factsLabel} data-enter>
+      {
+        facts.about && (
+          <div class={group} data-item="card">
+            <p class={label}>{labels.about}</p>
+            <p class:list={[value, 'mt-[1.125rem]']}>{facts.about.text}</p>
+            {facts.about.link && (
+              <p class:list={[value, 'mt-[1.1875rem]']}>
+                <a class:list={['text-(--color-accent,#4c3cff) no-underline hover:underline', link]} href={facts.about.link.href} rel="noopener">
+                  {facts.about.link.label}
+                </a>
+              </p>
+            )}
+          </div>
+        )
+      }
+      {
+        facts.industry && (
+          <div class={group} data-item="card">
+            <p class={label}>{labels.industry}</p>
+            <p class:list={[value, 'mt-[1.1875rem]']}>{facts.industry}</p>
+          </div>
+        )
+      }
+      {
+        facts.features && (
+          <div class={group} data-item="card">
+            <p class={label}>{labels.features}</p>
+            <ul class="m-0 mt-[1.125rem] flex list-none flex-col gap-2.5 p-0">
+              {facts.features.map((feature) => (
+                <li class={value}>
+                  {feature.href ? (
+                    <a class:list={['text-inherit underline underline-offset-2 hover:text-(--color-accent,#4c3cff)', link]} href={feature.href}>
+                      {feature.label}
+                    </a>
+                  ) : (
+                    feature.label
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </aside>
+
+    <article class="flex min-w-0 flex-col gap-8 text-[1rem] leading-[1.2] text-(--color-ink,#0c1523)">
+      {
+        blocks.map((block, i) => {
+          if (block.type === 'heading')
+            return (
+              <Heading
+                class:list={[
+                  'm-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[1.75rem] leading-[1.2] font-bold tracking-[-0.09375rem] text-(--color-ink,#0c1523)',
+                  i > 0 && 'mt-[0.4375rem]',
+                  motion.rise,
+                ]}
+                data-enter
+              >
+                {block.text}
+              </Heading>
+            );
+          if (block.type === 'list')
+            return (
+              <ul class:list={['m-0 list-disc pl-5', motion.rise]} data-enter>
+                {block.items.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            );
+          if (block.type === 'photo')
+            return (
+              <div
+                class:list={['group/photo relative aspect-[873/513] overflow-hidden rounded-[0.75rem] bg-(--color-surface-2,#eceff3)', motion.rise]}
+                data-enter
+              >
+                {photo ? (
+                  <img
+                    class="absolute inset-0 size-full object-cover transition-[scale] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/photo:scale-103 motion-reduce:transition-none"
+                    src={photo.src}
+                    alt={photo.alt}
+                    width="873"
+                    height="513"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : (
+                  <svg class="absolute top-1/2 left-1/2 size-8 -translate-1/2 text-(--color-ink-soft,#626a75)" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5" />
+                    <circle cx="9" cy="10" r="1.6" fill="currentColor" />
+                    <path d="m4 17 5-4.5 3.5 3L16 12l4 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                  </svg>
+                )}
+              </div>
+            );
+          return (
+            <p class:list={['m-0 whitespace-pre-line', motion.rise]} data-enter>
+              {block.text}
+            </p>
+          );
+        })
+      }
+    </article>
+  </div>
+  <SectionMotion client:idle />
+</section>

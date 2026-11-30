@@ -1,0 +1,69 @@
+---
+/**
+ * Stats band: a full-width purple band with three large white figures, each
+ * over a short caption. Centred in one row of three 14rem columns from 810px, stacked and centred below.
+ *
+ * Styling is Tailwind utilities only. Colours and fonts read the theme tokens
+ * with a fallback, so the section also works in a project without them.
+ * Two React islands, both client:idle: SectionMotion.tsx fades the figures in
+ * from 60px lower, one after another; CountUp.tsx counts each figure up from
+ * zero when it scrolls into view. The server HTML holds the final figures, so
+ * without JavaScript and with reduced motion they simply show.
+ */
+import SectionMotion from './SectionMotion';
+import CountUp from './CountUp';
+import { motion } from './motion-classes';
+import { defaultStats } from './content';
+
+export interface Stat {
+  /** The figure as shown, e.g. "36K+" or "94%"; the digits count up. */
+  value: string;
+  /** Caption under the figure. */
+  label: string;
+}
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Visually hidden heading for screen readers; empty omits it. */
+  srTitle?: string;
+  /** The figures, in order (three in the design). */
+  stats?: Stat[];
+  /** Count the figures up when they scroll into view. */
+  countUp?: boolean;
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const { id, srTitle = 'Zippy in numbers', stats = defaultStats, countUp = true, class: className } = Astro.props;
+---
+
+<section
+  class:list={[
+    'bg-(--color-accent,#4c3cff) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-accent-ink,#ffffff)',
+    className,
+  ]}
+  data-section="zippy-stats-band"
+  id={id}
+>
+  <div class="mx-auto w-[min(78.75rem,100%_-_3.75rem)] py-[3.75rem] min-[810px]:w-[min(78.75rem,100%_-_5.25rem)] min-[810px]:pt-[7rem] min-[810px]:pb-[6.75rem]">
+    {srTitle && <h2 class="sr-only">{srTitle}</h2>}
+    <ul class="m-0 flex list-none flex-col items-center gap-[1.8rem] p-0 text-center min-[810px]:grid min-[810px]:grid-cols-[repeat(3,14rem)] min-[810px]:justify-center min-[810px]:gap-x-[1rem] min-[810px]:text-left min-[1200px]:gap-x-[13.40625rem]">
+      {
+        stats.map((s) => (
+          <li class:list={['m-0', motion.rise]} data-item="stat" data-enter data-stagger="stats">
+            <p class="m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[2.625rem] leading-[1.2] font-bold tracking-[-0.109375rem] tabular-nums min-[810px]:text-[3.875rem] min-[810px]:tracking-[-0.16rem] min-[1200px]:text-[4.5rem] min-[1200px]:tracking-[-0.1875rem]">
+              <span aria-hidden="true" data-count={countUp ? s.value : undefined}>{s.value}</span>
+              <span class="sr-only">{s.value}</span>
+            </p>
+            <p class="mx-0 mt-[0.6875rem] mb-0 text-[1.125rem] leading-[1.7] tracking-[-0.01875rem] text-[color-mix(in_srgb,var(--color-accent-ink,#ffffff)_92%,var(--color-accent,#4c3cff))] min-[810px]:mt-[0.625rem]">
+              {s.label}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  {countUp && <CountUp client:idle />}
+  <SectionMotion client:idle />
+</section>

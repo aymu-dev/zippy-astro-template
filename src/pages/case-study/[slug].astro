@@ -1,0 +1,23 @@
+---
+// Story page, one per entry in src/content/stories.ts. Brand, menus and footer: src/data/site.ts.
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import PostHero from '../../sections/post-hero/PostHero.astro';
+import PostBody from '../../sections/post-body/PostBody.astro';
+import StoryGrid from '../../sections/story-grid/StoryGrid.astro';
+import CtaBand from '../../sections/cta-band/CtaBand.astro';
+import * as page from '../../content/story';
+
+export function getStaticPaths() {
+  return page.paths();
+}
+
+const { slug } = Astro.params;
+const story = page.story(slug);
+---
+
+<SiteLayout {...story.seo}>
+  <PostHero {...story.hero} />
+  <PostBody {...story.body} />
+  <StoryGrid {...story.more} />
+  <CtaBand {...page.cta} />
+</SiteLayout>

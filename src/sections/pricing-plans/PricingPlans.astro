@@ -1,0 +1,82 @@
+---
+/**
+ * Pricing plans: four plan cards in a row (stacked on phones, two by two on
+ * tablets). Each card shows the plan name, a large price with its period, a
+ * divider, the feature list with a check or a cross per feature, and a
+ * full-width button. The featured plan is a purple card with a white button;
+ * the others are grey cards on the white page.
+ *
+ * Styling is Tailwind utilities only; card tones are literal class maps in
+ * variants.ts. Colours, fonts and radii read the theme tokens with a
+ * fallback, so the section also works in a project without them.
+ * SectionMotion.tsx (a React island, client:idle) fades the cards in from
+ * 60px lower, one after another.
+ *
+ * Files in this folder:
+ *   content.ts          sample plans (the defaults)
+ *   variants.ts         card tones
+ *   PlanCard.astro      one plan card
+ *   SectionMotion.tsx, use-section-motion.ts, motion-classes.ts, reveal.ts   scroll entrances
+ */
+import SectionMotion from './SectionMotion';
+import PlanCard from './PlanCard.astro';
+import { motion } from './motion-classes';
+import { defaultPlans } from './content';
+
+/** One feature line of a plan. */
+export interface PlanFeature {
+  label: string;
+  /** false draws a cross and dims the line. */
+  included: boolean;
+}
+
+/** One plan card. */
+export interface Plan {
+  name: string;
+  /** Price as shown, e.g. "$45". */
+  price: string;
+  /** Text after the price, e.g. "/ Each Month". */
+  period: string;
+  features: PlanFeature[];
+  /** Button at the bottom of the card; null hides it. */
+  cta?: { label: string; href: string } | null;
+  /** The purple, highlighted card. */
+  featured?: boolean;
+}
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Visually hidden heading for screen readers; empty omits it. */
+  srTitle?: string;
+  /** The plans, in order (four in the design). */
+  plans?: Plan[];
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const { id, srTitle = 'Plans and prices', plans = defaultPlans, class: className } = Astro.props;
+---
+
+<section
+  class:list={[
+    'bg-(--color-bg,#ffffff) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#0c1523)',
+    className,
+  ]}
+  data-section="zippy-pricing-plans"
+  id={id}
+>
+  <div class="mx-auto w-[min(78.75rem,100%_-_3.75rem)] pb-[3.75rem] min-[810px]:w-[min(78.75rem,100%_-_5.25rem)] min-[810px]:pb-[5rem] min-[1200px]:pb-[7.125rem]">
+    {srTitle && <h2 class="sr-only">{srTitle}</h2>}
+    <ul class="m-0 grid list-none grid-cols-1 gap-[1.5rem] p-0 min-[810px]:grid-cols-2 min-[1200px]:grid-cols-4 min-[1200px]:gap-[1.5rem]">
+      {
+        plans.map((plan) => (
+          <li class:list={['min-w-0', motion.rise]} data-item="plan" data-enter data-stagger="plans">
+            <PlanCard plan={plan} />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <SectionMotion client:idle />
+</section>

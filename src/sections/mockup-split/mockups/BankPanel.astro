@@ -1,0 +1,73 @@
+---
+/**
+ * "My Money Hub" panel: a grey panel (491 × 564) holding a dark bank card
+ * (brand, chip, wave, transaction count and balance) and two transfer rows.
+ * Drawn in HTML/SVG; decorative, so the caller sets aria-hidden.
+ */
+export interface Props {
+  /** Product name printed on the card. */
+  brand?: string;
+}
+
+const { brand = 'Zippy' } = Astro.props;
+
+const rows = [
+  { icon: 'swap', text: ['Sent a payment to Benjamin'], time: '08:58 PM' },
+  { icon: 'wallet', text: ['Got a ', '$20', ' payment from Omar'], time: '08:40 PM' },
+] as const;
+---
+
+<div class="relative h-[564px] w-[491px] rounded-(--radius-panel,20px) bg-(--color-surface,#f5f7f9) px-[41px] pt-[36px] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#0c1523)">
+  <p class="m-0 text-[22px] leading-[28px] font-semibold tracking-[-0.3px]">My Money Hub</p>
+  <div class="relative mt-[43px] h-[228px] w-[409px] overflow-hidden rounded-[16px] bg-(--color-ink,#0c1523) text-(--color-accent-ink,#ffffff)">
+    <svg class="absolute inset-x-0 bottom-0 h-[130px] w-full" viewBox="0 0 409 130" preserveAspectRatio="none">
+      <path class="fill-[color-mix(in_srgb,var(--color-accent,#4c3cff)_12%,var(--color-ink,#0c1523))]" d="M0 0c40 18 70 48 118 48S210 10 262 6s100 6 147 4v120H0z" />
+    </svg>
+    <p class="absolute top-[30px] left-[33px] m-0 text-[24px] leading-[30px] font-bold tracking-[-0.5px]">{brand}</p>
+    <svg class="absolute top-[28px] right-[40px]" width="44" height="34" viewBox="0 0 44 34">
+      <rect class="fill-(--color-accent-light,#b4adff)" x="0.5" y="0.5" width="43" height="33" rx="7" />
+      <path d="M15 1v32M29 1v32M1 12h14m14 0h14M1 22h14m14 0h14" class="stroke-(--color-ink,#0c1523)" stroke-opacity="0.35" stroke-width="1.4" fill="none" />
+    </svg>
+    <dl class="absolute inset-x-[33px] bottom-[34px] m-0 flex items-end justify-between">
+      <div>
+        <dt class="text-[16px] leading-[22px] font-light text-[color-mix(in_srgb,var(--color-accent-ink,#ffffff)_82%,var(--color-ink,#0c1523))]">Transactions</dt>
+        <dd class="m-0 mt-[12px] text-[28px] leading-[34px] font-bold tracking-[-0.5px]">73</dd>
+      </div>
+      <div class="pr-[7px] text-right">
+        <dt class="text-[16px] leading-[22px] font-light text-[color-mix(in_srgb,var(--color-accent-ink,#ffffff)_82%,var(--color-ink,#0c1523))]">Total Balance:</dt>
+        <dd class="m-0 mt-[12px] text-[28px] leading-[34px] font-bold tracking-[-0.5px]">$74,330</dd>
+      </div>
+    </dl>
+  </div>
+  <ul class="m-0 mt-[38px] list-none divide-y divide-(--color-line,#e6e9ee) px-[29px]">
+    {
+      rows.map((row) => (
+        <li class="flex items-start gap-[16px] py-[21px] first:pt-0" data-item="row">
+          <span class="flex h-[46px] w-[46px] flex-none items-center justify-center rounded-[8px] bg-(--color-bg,#ffffff) text-(--color-accent,#4c3cff)">
+            {row.icon === 'swap' ? (
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 9h15l-4-4M20 15H5l4 4" />
+              </svg>
+            ) : (
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h9.8a1.7 1.7 0 0 1 1.7 1.7V8H6.5a.5.5 0 0 0 0 1H19a1 1 0 0 1 1 1v7.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z" />
+              </svg>
+            )}
+          </span>
+          <span class="pt-[2px]">
+            <span class="block text-[18px] leading-[26px] font-medium tracking-[-0.3px]">
+              {row.text.length === 1 ? row.text[0] : (
+                <>
+                  {row.text[0]}
+                  <span class="text-(--color-success-ink,#0b7a4b)">{row.text[1]}</span>
+                  {row.text[2]}
+                </>
+              )}
+            </span>
+            <span class="block text-[13px] leading-[20px] text-(--color-ink-soft,#626a75)">{row.time}</span>
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+</div>

@@ -1,0 +1,28 @@
+---
+// Home (landing page). Content: src/content/home.ts. Brand, menus and footer: src/data/site.ts.
+import SiteLayout from '../layouts/SiteLayout.astro';
+import HeroPhone from '../sections/hero-phone/HeroPhone.astro';
+import FeatureTrio from '../sections/feature-trio/FeatureTrio.astro';
+import MockupSplit from '../sections/mockup-split/MockupSplit.astro';
+import MediaSplit from '../sections/media-split/MediaSplit.astro';
+import StatsBand from '../sections/stats-band/StatsBand.astro';
+import StepsAccordion from '../sections/steps-accordion/StepsAccordion.astro';
+import PricingDuo from '../sections/pricing-duo/PricingDuo.astro';
+import TestimonialTrio from '../sections/testimonial-trio/TestimonialTrio.astro';
+import AppCta from '../sections/app-cta/AppCta.astro';
+import ContactForm from '../sections/contact-form/ContactForm.astro';
+import * as page from '../content/home';
+---
+
+<SiteLayout {...page.seo}>
+  <HeroPhone {...page.hero} />
+  <FeatureTrio {...page.features} />
+  <MockupSplit {...page.account} />
+  <MediaSplit {...page.bills} />
+  <StatsBand {...page.stats} />
+  <StepsAccordion {...page.steps} />
+  <PricingDuo {...page.pricing} />
+  <TestimonialTrio {...page.testimonials} />
+  <AppCta {...page.app} />
+  <ContactForm {...page.contact} />
+</SiteLayout>

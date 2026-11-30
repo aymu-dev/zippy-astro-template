@@ -1,0 +1,63 @@
+---
+/**
+ * Stat row: four large accent figures with a caption under each, spread
+ * across the container on desktops (vertically centred against each other)
+ * and stacked and centred on phones. It follows a page heading directly, so it
+ * has no top padding of its own.
+ *
+ * Styling is Tailwind utilities only. Colours and fonts read the theme tokens
+ * with a fallback. Two islands, both client:idle: SectionMotion.tsx lets the
+ * stats rise 60px into view one after another, and CountUp.tsx counts each
+ * figure up from 0 (the server HTML holds the final value). Without
+ * JavaScript or with reduced motion the final figures show in place.
+ */
+import SectionMotion from './SectionMotion';
+import CountUp from './CountUp';
+import { motion } from './motion-classes';
+import { defaultStats, type Stat } from './content';
+
+export type { Stat } from './content';
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** The figures in order (four in the design). */
+  stats?: Stat[];
+  /** Accessible name of the list. */
+  label?: string;
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const { id, stats = defaultStats, label = 'Key figures', class: className } = Astro.props;
+---
+
+<section
+  class:list={[
+    'bg-(--color-bg,#ffffff) pb-[3.75rem] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#0c1523) min-[810px]:pb-[6.5625rem]',
+    className,
+  ]}
+  data-section="zippy-stat-row"
+  id={id}
+>
+  <ul
+    class="mx-auto flex w-[min(78.75rem,100%_-_3.75rem)] list-none flex-col items-center gap-8 p-0 text-center min-[810px]:flex-row min-[810px]:flex-wrap min-[810px]:justify-between min-[810px]:gap-x-10 min-[810px]:gap-y-10 min-[810px]:text-left"
+    aria-label={label}
+  >
+    {
+      stats.map((stat) => (
+        <li class:list={['m-0 flex flex-col gap-[0.6875rem]', motion.rise]} data-item="stat" data-enter data-stagger="stats">
+          <p
+            class="m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[2.625rem] leading-[1.2] font-bold tracking-[-0.04em] text-(--color-accent,#4c3cff) tabular-nums min-[810px]:text-[3.75rem] min-[1200px]:text-[4.5rem] min-[1200px]:tracking-[-0.1875rem]"
+            data-count
+          >
+            {stat.value}
+          </p>
+          <p class="m-0 text-[1.125rem] leading-[1.7] font-medium tracking-[-0.01875rem] whitespace-pre-line text-(--color-ink-muted,#3b4147) max-[809px]:whitespace-normal">{stat.label}</p>
+        </li>
+      ))
+    }
+  </ul>
+  <SectionMotion client:idle />
+  <CountUp client:idle />
+</section>

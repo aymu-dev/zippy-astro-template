@@ -1,0 +1,174 @@
+---
+/**
+ * Analytics dashboard in a tablet frame (655 × 485): a sidebar with the
+ * product name, nav and the signed-in user; four KPI tiles; a line chart with
+ * a tooltip; a donut; a recent orders table and top selling products. Drawn in
+ * HTML/SVG; decorative (aria-hidden by the caller). The frame is a dark ink
+ * surface with padding, not a border.
+ */
+import Avatar from './Avatar.astro';
+
+export interface Props {
+  /** Product name in the sidebar. */
+  brand?: string;
+  /** Photo of the signed-in user at the bottom of the sidebar. */
+  avatar?: string;
+}
+
+const { brand = 'Zippy', avatar } = Astro.props;
+
+const nav = ['Dashboard', 'Analytics', 'Invoices', 'Schedule', 'Calendar', 'Messages', 'Alerts', 'Settings'];
+const kpis = [
+  { value: '178', label: 'Saved items', tint: 'bg-(--color-accent-soft,#edebff) text-(--color-accent,#4c3cff)' },
+  { value: '20', label: 'In stock', tint: 'bg-[color-mix(in_srgb,var(--color-star,#f5a524)_18%,#ffffff)] text-(--color-star,#f5a524)' },
+  { value: '190', label: 'Items sold', tint: 'bg-[color-mix(in_srgb,var(--color-danger,#d14343)_14%,#ffffff)] text-(--color-danger,#d14343)' },
+  { value: '12', label: 'Job requests', tint: 'bg-(--color-accent-soft,#edebff) text-(--color-accent,#4c3cff)' },
+];
+const yLabels = ['100', '80', '60', '40', '20', '0'];
+const xLabels = ['10am', '11am', '12pm', '1pm', '2pm', '3pm', '4pm', '5pm', '6pm', '7pm'];
+const orders = [
+  { id: '#876364', item: 'Desk Lamp', price: '$178', qty: '325', total: '$1,46,660' },
+  { id: '#876368', item: 'Travel Mug', price: '$14', qty: '53', total: '$46,660' },
+  { id: '#876412', item: 'Wool Scarf', price: '$21', qty: '78', total: '$3,46,676' },
+  { id: '#876621', item: 'Linen Shirt', price: '$32', qty: '98', total: '$3,46,981' },
+];
+const top = [
+  { name: 'Trail Runner', price: '$87' },
+  { name: 'Nova Phone', price: '$987' },
+];
+const tiny = 'text-[6px] leading-[8px] text-(--color-ink-soft,#626a75)';
+const card = 'rounded-[6px] bg-(--color-bg,#ffffff)';
+const chart = 'M0 52C10 62 18 78 30 78S48 46 58 44 74 66 84 66 100 62 108 56 120 42 128 40 140 72 152 78 168 66 176 62 188 52 196 48 210 22 218 22 230 44 240 44 256 30 266 26';
+---
+
+<div class="h-[485px] w-[655px] rounded-[26px] bg-(--color-ink,#0c1523) p-[10px] pt-[12px] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#0c1523)">
+  <div class="flex h-full overflow-hidden rounded-[16px] bg-(--color-hero,#f3f7fa)">
+    <aside class="relative w-[96px] flex-none bg-(--color-bg,#ffffff) pt-[24px]">
+      <p class="m-0 flex items-center gap-[5px] pl-[14px] text-[13px] leading-[16px] font-bold tracking-[-0.3px]">
+        <svg class="text-(--color-accent,#4c3cff)" width="14" height="12" viewBox="0 0 14 12" fill="currentColor"><path d="M1 11 8 1h4L5 11z" /><path d="M7 11l5-7v7z" opacity="0.55" /></svg>
+        {brand}
+      </p>
+      <ul class="m-0 mt-[24px] grid list-none gap-[2px] p-0">
+        {
+          nav.map((label, i) => (
+            <li class:list={['flex items-center gap-[6px] py-[5px] pl-[12px] text-[8px] leading-[10px]', i === 0 ? 'bg-(--color-accent-soft,#edebff) font-medium text-(--color-accent,#4c3cff)' : 'text-(--color-ink-soft,#626a75)']}>
+              <span class="h-[8px] w-[8px] rounded-[2px] bg-current opacity-70"></span>
+              {label}
+              {label === 'Messages' && <span class="ml-auto mr-[10px] rounded-full bg-[color-mix(in_srgb,var(--color-danger,#d14343)_14%,#ffffff)] px-[3px] text-[6px] leading-[9px] text-(--color-danger,#d14343)">49</span>}
+            </li>
+          ))
+        }
+      </ul>
+      <div class="absolute inset-x-[10px] bottom-[14px] flex items-center gap-[6px]">
+        <Avatar src={avatar} size={20} />
+        <span class="text-[7px] leading-[9px] font-semibold">Adrian Moss<span class:list={['block font-normal', tiny]}>Account</span></span>
+      </div>
+    </aside>
+    <div class="min-w-0 grow pt-[14px] pr-[9px] pl-[12px]">
+      <div class="flex h-[29px] items-start justify-between">
+        <p class="m-0 text-[11px] leading-[14px] font-semibold">Dashboard</p>
+        <p class="m-0 flex gap-[8px]">
+          <span class:list={[card, 'flex h-[20px] w-[52px] items-center justify-center text-[6px]']}>06-10-2026</span>
+          <span class:list={[card, 'flex h-[20px] w-[52px] items-center justify-center text-[6px]']}>10-10-2026</span>
+        </p>
+      </div>
+      <ul class="m-0 grid list-none grid-cols-4 gap-[14px] p-0">
+        {
+          kpis.map((k) => (
+            <li class:list={[card, 'flex h-[51px] items-center gap-[8px] px-[12px]']}>
+              <span class:list={['flex h-[26px] w-[26px] flex-none items-center justify-center rounded-full', k.tint]}>
+                <span class="h-[8px] w-[8px] rounded-[2px] bg-current"></span>
+              </span>
+              <span class="text-[11px] leading-[13px] font-semibold">{k.value}<span class:list={['block font-normal', tiny]}>{k.label}</span></span>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-[13px] grid grid-cols-[310px_1fr] gap-[14px]">
+        <div class:list={[card, 'relative h-[179px] px-[11px] pt-[11px]']}>
+          <p class="m-0 text-[9px] leading-[11px] font-medium">Reports</p>
+          <div class="absolute top-[30px] left-[11px] flex h-[118px] flex-col justify-between">
+            {yLabels.map((y) => <span class={tiny}>{y}</span>)}
+          </div>
+          <svg class="absolute top-[34px] left-[28px] text-(--color-accent,#4c3cff)" width="270" height="112" viewBox="0 0 266 112" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="zippy-hero-split-fill" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stop-color="currentColor" stop-opacity="0.14" />
+                <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path d="M0 22H266M0 44H266M0 66H266M0 88H266" class="stroke-(--color-line,#e6e9ee)" stroke-width="0.6" fill="none" />
+            <path d={`${chart}V112H0z`} fill="url(#zippy-hero-split-fill)" />
+            <path d={chart} fill="none" stroke="currentColor" stroke-width="1.6" />
+            <path d="M128 40V112" stroke="currentColor" stroke-width="0.8" stroke-dasharray="2 2" />
+            {[[58, 44], [84, 66], [128, 40], [176, 62], [230, 44]].map(([cx, cy]) => <circle cx={cx} cy={cy} r="2.6" class="fill-(--color-bg,#ffffff)" stroke="currentColor" stroke-width="1.2" />)}
+          </svg>
+          <span class="absolute top-[42px] left-[138px] rounded-[3px] bg-(--color-ink,#0c1523) px-[6px] py-[3px] text-center text-[6px] leading-[8px] text-(--color-accent-ink,#ffffff)">Sale<span class="block text-[8px] leading-[10px] font-semibold">2,678</span></span>
+          <div class="absolute right-[11px] bottom-[12px] left-[28px] flex justify-between">
+            {xLabels.map((x) => <span class={tiny}>{x}</span>)}
+          </div>
+        </div>
+        <div class:list={[card, 'relative h-[179px] px-[11px] pt-[11px]']}>
+          <p class="m-0 text-[9px] leading-[11px] font-medium">Analytics</p>
+          <svg class="absolute top-[30px] left-1/2 -ml-[46px] -rotate-90" width="92" height="92" viewBox="0 0 92 92" fill="none" stroke-width="13">
+            <circle class="stroke-(--color-accent,#4c3cff)" cx="46" cy="46" r="38" stroke-dasharray="120 239" />
+            <circle class="stroke-(--color-star,#f5a524)" cx="46" cy="46" r="38" stroke-dasharray="58 239" stroke-dashoffset="-124" />
+            <circle class="stroke-(--color-danger,#d14343)" cx="46" cy="46" r="38" stroke-dasharray="49 239" stroke-dashoffset="-186" />
+          </svg>
+          <p class="absolute inset-x-0 top-[64px] m-0 text-center text-[13px] leading-[14px] font-bold">80%<span class:list={['block font-normal', tiny]}>Transactions</span></p>
+          <p class:list={['absolute inset-x-[14px] bottom-[14px] m-0 flex justify-between', tiny]}>
+            <span class="flex items-center gap-[3px]"><span class="h-[6px] w-[6px] rounded-full bg-(--color-accent,#4c3cff)"></span>Sale</span>
+            <span class="flex items-center gap-[3px]"><span class="h-[6px] w-[6px] rounded-full bg-(--color-star,#f5a524)"></span>Distribute</span>
+            <span class="flex items-center gap-[3px]"><span class="h-[6px] w-[6px] rounded-full bg-(--color-danger,#d14343)"></span>Return</span>
+          </p>
+        </div>
+      </div>
+      <div class="mt-[14px] grid grid-cols-[310px_1fr] gap-[14px]">
+        <div class:list={[card, 'h-[148px] px-[11px] pt-[11px]']}>
+          <p class="m-0 text-[9px] leading-[11px] font-medium">Recent Orders</p>
+          <table class="mt-[6px] w-full border-collapse text-left text-[7px] leading-[9px]">
+            <thead class={tiny}>
+              <tr><th class="pb-[4px] font-normal">Tracking no</th><th class="pb-[4px] font-normal">Product</th><th class="pb-[4px] font-normal">Price</th><th class="pb-[4px] font-normal">Orders</th><th class="pb-[4px] text-right font-normal">Amount</th></tr>
+            </thead>
+            <tbody>
+              {
+                orders.map((o) => (
+                  <tr class="h-[25px]">
+                    <td>{o.id}</td>
+                    <td><span class="flex items-center gap-[5px]"><span class="h-[14px] w-[14px] rounded-[3px] bg-(--color-surface-2,#eceff3)"></span>{o.item}</span></td>
+                    <td>{o.price}</td>
+                    <td><span class="rounded-[3px] bg-(--color-accent-soft,#edebff) px-[5px] py-[2px] text-(--color-accent,#4c3cff)">{o.qty}</span></td>
+                    <td class="text-right">{o.total}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class:list={[card, 'h-[148px] px-[11px] pt-[11px]']}>
+          <p class="m-0 text-[9px] leading-[11px] font-medium">Top Selling</p>
+          <ul class="m-0 mt-[8px] grid list-none gap-[8px] p-0">
+            {
+              top.map((p, i) => (
+                <li class="flex items-center gap-[9px]">
+                  <span class="flex h-[46px] w-[46px] flex-none items-center justify-center rounded-[5px] bg-(--color-accent-soft,#edebff) text-(--color-accent,#4c3cff)">
+                    {i === 0 ? (
+                      <svg width="30" height="16" viewBox="0 0 30 16" fill="currentColor"><path d="M2 9c3-1 6-6 9-7 2 2 4 3 8 4 5 1 9 2 9 6v2H2z" /></svg>
+                    ) : (
+                      <svg width="16" height="28" viewBox="0 0 16 28" fill="currentColor"><rect x="1" y="1" width="14" height="26" rx="3" /></svg>
+                    )}
+                  </span>
+                  <span class="text-[8px] leading-[11px]">
+                    {p.name}
+                    <span class="block text-[7px] tracking-[1px] text-(--color-star,#f5a524)">★★★★☆</span>
+                    <span class="block font-semibold">{p.price}</span>
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,88 @@
+---
+/**
+ * Hiring statistics card (554 × 636): a six-month bar chart (views behind
+ * applications, June highlighted with its value), two stat tiles with growth
+ * badges, and a team row with three avatars and a save button. A white card
+ * for a grey band; decorative (aria-hidden by the caller).
+ */
+import Avatar from './Avatar.astro';
+
+export interface Props {
+  /** Photos of the three team members. */
+  avatars?: string[];
+}
+
+const { avatars = [] } = Astro.props;
+
+/** Bars: x offset, width, top of the views bar and top of the applications bar (chart floor at 272px). */
+const bars = [
+  { month: 'Jan', box: 'left-[78px] w-[50px]', view: 'top-[170px]', applied: 'top-[197px]' },
+  { month: 'Feb', box: 'left-[155px] w-[50px]', view: 'top-[142px]', applied: 'top-[174px]' },
+  { month: 'Mar', box: 'left-[231px] w-[50px]', view: 'top-[111px]', applied: 'top-[155px]' },
+  { month: 'Apr', box: 'left-[307px] w-[50px]', view: 'top-[151px]', applied: 'top-[183px]' },
+  { month: 'May', box: 'left-[383px] w-[50px]', view: 'top-[185px]', applied: 'top-[215px]' },
+  { month: 'Jun', box: 'left-[459px] w-[64px]', view: 'top-[85px]', applied: 'top-[149px]' },
+];
+const ticks = [
+  { label: '100', top: 'top-[88px]' },
+  { label: '80', top: 'top-[134px]' },
+  { label: '60', top: 'top-[180px]' },
+  { label: '40', top: 'top-[225px]' },
+  { label: '20', top: 'top-[271px]' },
+];
+const tiles = [
+  { title: 'Total Staff', growth: '10.0%', value: '856', unit: 'Employees', left: 'left-[23px]' },
+  { title: 'Applications', growth: '12.0%', value: '77', unit: 'Applicants', left: 'left-[290px]' },
+];
+const soft = 'text-(--color-ink-soft,#626a75)';
+---
+
+<div class="relative h-[636px] w-[554px] rounded-[8px] bg-(--color-bg,#ffffff) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#0c1523)">
+  <p class="absolute top-[22px] left-[27px] m-0 text-[19px] leading-[26px] font-bold tracking-[-0.3px]">Hiring Stats</p>
+  <p class="absolute top-[28px] left-[202px] m-0 flex items-center gap-[6px] text-[13px] leading-[18px]">
+    <span class="h-[14px] w-[14px] rounded-[3px] bg-(--color-accent-soft,#edebff)"></span>Views
+    <span class="ml-[24px] h-[14px] w-[14px] rounded-[3px] bg-(--color-accent,#4c3cff)"></span>Applied
+  </p>
+  <span class="absolute top-[21px] right-[31px] flex h-[35px] w-[113px] items-center justify-between rounded-[8px] bg-(--color-surface,#f5f7f9) pr-[12px] pl-[10px] text-[13px] leading-[18px]">
+    This Month
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 4.5 3.5 3.5 3.5-3.5" /></svg>
+  </span>
+  {
+    ticks.map((t) => (
+      <>
+        <span class:list={['absolute left-[27px] -translate-y-1/2 text-[12px] leading-[16px]', soft, t.top]}>{t.label}</span>
+        <span class:list={['absolute right-[31px] left-[78px] border-t border-dashed border-[color-mix(in_srgb,var(--color-ink-soft,#626a75)_28%,#ffffff)]', t.top]}></span>
+      </>
+    ))
+  }
+  {
+    bars.map((b) => (
+      <>
+        <span class:list={['absolute bottom-[364px] rounded-[5px] bg-(--color-accent-soft,#edebff)', b.box, b.view]}></span>
+        <span class:list={['absolute bottom-[364px] rounded-[5px] bg-(--color-accent,#4c3cff)', b.box, b.applied]}></span>
+        <span class:list={['absolute top-[283px] text-center text-[12px] leading-[16px]', b.box, b.month === 'Jun' ? 'font-bold' : soft]}>{b.month}</span>
+      </>
+    ))
+  }
+  <span class="absolute top-[118px] left-[478px] rounded-[3px] bg-(--color-success,#2bd38b) px-[6px] text-[11px] leading-[18px] font-medium text-(--color-ink,#0c1523) after:absolute after:-bottom-[3px] after:left-1/2 after:-ml-[3px] after:h-[6px] after:w-[6px] after:rotate-45 after:bg-(--color-success,#2bd38b)">77</span>
+  {
+    tiles.map((t) => (
+      <div class:list={['absolute top-[351px] h-[137px] w-[245px] rounded-[8px] bg-(--color-surface,#f5f7f9) px-[22px] pt-[24px]', t.left]} data-item="stat">
+        <p class="m-0 flex items-center justify-between text-[15px] leading-[22px]">
+          {t.title}
+          <span class="flex items-center gap-[3px] rounded-full bg-[color-mix(in_srgb,var(--color-success,#2bd38b)_16%,#ffffff)] px-[7px] text-[12px] leading-[22px] text-(--color-success-ink,#0b7a4b)">
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="m1 9 3.5-3.5 2 2L11 3M8 3h3v3" /></svg>
+            {t.growth}
+          </span>
+        </p>
+        <p class="m-0 mt-[12px] text-[24px] leading-[30px] font-bold">{t.value}</p>
+        <p class:list={['m-0 mt-[8px] text-[13px] leading-[18px]', soft]}>{t.unit}</p>
+      </div>
+    ))
+  }
+  <div class="absolute top-[546px] left-[30px] flex">
+    {[0, 1, 2].map((i) => <Avatar src={avatars[i]} size={60} class={i > 0 ? '-ml-[12px]' : ''} />)}
+  </div>
+  <p class="absolute top-[530px] left-[311px] m-0 text-[15px] leading-[22px] font-semibold">Team Builders</p>
+  <span class="absolute top-[566px] left-[313px] flex h-[38px] w-[185px] items-center justify-center rounded-[10px] bg-(--color-success,#2bd38b) text-[14px] leading-[20px] font-medium text-(--color-ink,#0c1523)">Save</span>
+</div>

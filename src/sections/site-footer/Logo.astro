@@ -1,0 +1,29 @@
+---
+/**
+ * The built-in Zippy logo: a purple rounded tile with a white double-zigzag
+ * mark, and the lowercase wordmark. The wordmark takes the surrounding text
+ * colour, so it works on light and dark bars. Styling is Tailwind utilities
+ * only; colours read the theme tokens with a fallback.
+ */
+export interface Props {
+  /** Brand name, drawn as the lowercase wordmark. */
+  brand?: string;
+}
+
+const { brand = 'Zippy' } = Astro.props;
+---
+
+<span class="inline-flex items-center gap-2.5">
+  <svg class="size-[2.0625rem] flex-none" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+    <rect class="fill-(--color-accent,#4c3cff)" width="32" height="32" rx="8" />
+    <path
+      class="stroke-(--color-accent-ink,#ffffff)"
+      d="M9.5 11.5h6l-6 9h6M16.5 11.5h6l-6 9h6"
+      fill="none"
+      stroke-width="2.4"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </svg>
+  <span class="font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[2.125rem] leading-none font-medium tracking-[-0.055em] lowercase">{brand}</span>
+</span>

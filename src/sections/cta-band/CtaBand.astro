@@ -1,0 +1,101 @@
+---
+/**
+ * CTA band: a full-width purple band with a centred light-gradient title, a
+ * short paragraph, one dark button and a small note under it.
+ *
+ * Styling is Tailwind utilities only. Colours, fonts and radii read the theme
+ * tokens with a fallback, so the section also works in a project without
+ * them. SectionMotion.tsx (a React island, client:idle) fades the title, the
+ * text and the button in from 60px lower, one after another.
+ */
+import SectionMotion from './SectionMotion';
+import { motion } from './motion-classes';
+import { defaultCta, defaultNote, defaultText, defaultTitle } from './content';
+import { spaces, type Space } from './variants';
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Heading element for the title. */
+  headingLevel?: 'h2' | 'h3';
+  /** Title lines (each on its own line from 810px). */
+  title?: string[];
+  /** Paragraph under the title; empty hides it. */
+  text?: string;
+  /** The button; null hides it (and the note). */
+  cta?: { label: string; href: string } | null;
+  /** Small line under the button; empty hides it. */
+  note?: string;
+  /** Spacing preset: tight (100px top, wide paragraph) or roomy (132px top, narrower paragraph); see variants.ts. */
+  space?: Space;
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const { id, headingLevel = 'h2', title = defaultTitle, text = defaultText, cta = defaultCta, note = defaultNote, space = 'tight', class: className } = Astro.props;
+
+const Heading = headingLevel;
+const gap = spaces[space];
+---
+
+<section
+  class:list={[
+    'bg-(--color-accent,#4c3cff) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-accent-ink,#ffffff)',
+    className,
+  ]}
+  data-section="zippy-cta-band"
+  id={id}
+>
+  <div class:list={['mx-auto flex w-[min(78.75rem,100%_-_3.75rem)] flex-col items-center text-center min-[810px]:w-[min(78.75rem,100%_-_5.25rem)]', gap.band]}>
+    <div class={motion.rise} data-enter data-stagger="cta">
+      <Heading
+        class="m-0 inline-block bg-[linear-gradient(173deg,#d1d8e1_0%,var(--color-accent-ink,#ffffff)_100%)] bg-clip-text font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[2.625rem] leading-[1.2] font-bold tracking-[-0.109375rem] text-transparent min-[810px]:text-[3.875rem] min-[810px]:tracking-[-0.16rem] min-[1200px]:text-[4.5rem] min-[1200px]:tracking-[-0.1875rem]"
+      >
+        {title.map((line, i) => <span class="min-[810px]:block">{i > 0 ? ` ${line}` : line}</span>)}
+      </Heading>
+    </div>
+    {
+      text && (
+        <p
+          class:list={[
+            'mx-auto mb-0 text-[1.25rem] leading-[1.7] tracking-[-0.01875rem] text-(--color-surface,#f5f7f9)',
+            gap.text,
+            motion.rise,
+          ]}
+          data-enter
+          data-stagger="cta"
+        >
+          {text}
+        </p>
+      )
+    }
+    {
+      cta && (
+        <div class:list={['flex flex-col items-center', gap.button, motion.rise]} data-enter data-stagger="cta">
+          <a
+            class="group/cta inline-flex min-h-[3.5rem] items-center gap-x-[0.625rem] rounded-(--radius-button,12px) bg-(--color-ink,#0c1523) px-[1.125rem] text-[1rem] leading-[1.6] font-semibold tracking-[-0.01875rem] text-(--color-accent-ink,#ffffff) no-underline transition-[translate,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[2px] hover:bg-(--color-ink-strong,#070b18) focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent-ink,#ffffff) motion-reduce:transition-none motion-reduce:hover:translate-y-0 min-[810px]:min-h-[4rem] min-[810px]:px-[1.5rem]"
+            href={cta.href}
+          >
+            {cta.label}
+            <svg
+              class="transition-[translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/cta:translate-x-[3px] motion-reduce:transition-none"
+              viewBox="0 0 16 16"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 8h10M9 4l4 4-4 4" />
+            </svg>
+          </a>
+          {note && <p class="mt-[1rem] mb-0 text-[0.875rem] leading-[1.6] tracking-[-0.01875rem] text-(--color-line,#e6e9ee)">{note}</p>}
+        </div>
+      )
+    }
+  </div>
+  <SectionMotion client:idle />
+</section>

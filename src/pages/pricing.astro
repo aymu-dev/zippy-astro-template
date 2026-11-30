@@ -1,0 +1,14 @@
+---
+// Plans. Content: src/content/pricing.ts. Brand, menus and footer: src/data/site.ts.
+import SiteLayout from '../layouts/SiteLayout.astro';
+import PageHeading from '../sections/page-heading/PageHeading.astro';
+import PricingPlans from '../sections/pricing-plans/PricingPlans.astro';
+import CompareTable from '../sections/compare-table/CompareTable.astro';
+import * as page from '../content/pricing';
+---
+
+<SiteLayout {...page.seo}>
+  <PageHeading {...page.heading} />
+  <PricingPlans {...page.plans} />
+  <CompareTable {...page.compare} />
+</SiteLayout>

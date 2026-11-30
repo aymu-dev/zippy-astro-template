@@ -1,0 +1,51 @@
+---
+/**
+ * Trial progress card (441 × 420): a window with a dark title bar, a person
+ * row, a progress bar from "Started" to "Complete", and status and ID rows.
+ * A grey card for a white page; decorative (aria-hidden by the caller).
+ */
+import Avatar from './Avatar.astro';
+
+export interface Props {
+  /** Photo of the person on the card. */
+  avatars?: string[];
+}
+
+const { avatars = [] } = Astro.props;
+const label = 'm-0 text-[14px] leading-[20px] font-semibold text-(--color-ink-soft,#626a75)';
+---
+
+<div class="h-[420px] w-[441px] overflow-hidden rounded-[10px] bg-(--color-surface,#f5f7f9) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#0c1523)">
+  <p class="m-0 flex h-[61px] items-center gap-[11px] bg-(--color-ink-muted,#3b4147) pl-[26px]">
+    <span class="h-[12px] w-[12px] rounded-full bg-[color-mix(in_srgb,var(--color-accent-ink,#ffffff)_85%,var(--color-ink-muted,#3b4147))]"></span>
+    <span class="h-[12px] w-[12px] rounded-full bg-[color-mix(in_srgb,var(--color-accent-ink,#ffffff)_85%,var(--color-ink-muted,#3b4147))]"></span>
+    <span class="h-[12px] w-[12px] rounded-full bg-[color-mix(in_srgb,var(--color-accent-ink,#ffffff)_85%,var(--color-ink-muted,#3b4147))]"></span>
+  </p>
+  <div class="mx-[26px]">
+    <div class="flex items-start gap-[18px] pt-[22px] pb-[23px]">
+      <Avatar src={avatars[0]} size={64} />
+      <span class="pt-[13px]">
+        <span class="block text-[17px] leading-[22px] font-semibold tracking-[-0.2px]">Henry Walsh</span>
+        <span class="mt-[9px] block h-[6px] w-[139px] rounded-full bg-(--color-surface-2,#eceff3)"></span>
+      </span>
+    </div>
+    <div class="h-px bg-(--color-line,#e6e9ee)"></div>
+    <p class:list={[label, 'mt-[25px] px-[6px]']}>Trial Progress</p>
+    <div class="mt-[12px] h-[24px] rounded-full bg-(--color-surface-2,#eceff3)">
+      <div class="h-full w-[220px] rounded-full bg-(--color-success,#2bd38b)"></div>
+    </div>
+    <p class="m-0 mt-[11px] flex justify-between px-[6px] text-[17px] leading-[24px] text-(--color-ink-muted,#3b4147)"><span>Started</span><span>Complete</span></p>
+    <div class="mt-[22px] h-px bg-(--color-line,#e6e9ee)"></div>
+    <p class:list={[label, 'mt-[23px] flex items-center justify-between']}>
+      Status
+      <svg class="text-(--color-success,#2bd38b)" width="28" height="28" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="12" fill="currentColor" />
+        <path d="m7.5 12.3 3 3 6-6" fill="none" class="stroke-(--color-accent-ink,#ffffff)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </p>
+    <p class:list={[label, 'mt-[4px] flex items-center justify-between']}>
+      ID
+      <span class="h-[8px] w-[130px] rounded-full bg-(--color-surface-2,#eceff3)"></span>
+    </p>
+  </div>
+</div>

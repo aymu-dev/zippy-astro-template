@@ -1,0 +1,75 @@
+---
+/**
+ * One plan card: name, price with its period, a divider, the feature list
+ * (a green check for included features, a cross and a visually hidden
+ * "not included" for the others) and a full-width button.
+ */
+import type { Plan } from './PricingPlans.astro';
+import { cardTones } from './variants';
+
+export interface Props {
+  plan: Plan;
+}
+
+const { plan } = Astro.props;
+const tone = cardTones[plan.featured ? 'featured' : 'plain'];
+---
+
+<article class:list={['flex h-full flex-col rounded-(--radius-card,10px) px-[2.5rem] pt-[2.5rem] pb-[2.5rem]', tone.card]}>
+  <h3 class="m-0 text-[1.125rem] leading-[1.7] font-medium tracking-[-0.01875rem]">{plan.name}</h3>
+  <p class="mt-[2.25rem] mb-0 flex flex-wrap items-baseline gap-x-[0.625rem]">
+    <span class="font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[2.25rem] leading-[1.1] font-semibold tracking-[-0.1rem] tabular-nums min-[810px]:text-[3.5rem] min-[810px]:tracking-[-0.15625rem]">
+      {plan.price}
+    </span>
+    <span class:list={['text-[1rem] leading-[1.6] font-medium tracking-[-0.01875rem]', tone.period]}>{plan.period}</span>
+  </p>
+  <ul class:list={['mx-[0.6875rem] mt-[1.125rem] min-[1200px]:-mx-[0.3125rem] mb-[2.3125rem] flex list-none flex-col gap-y-[0.8125rem] border-t border-solid p-0 pt-[2.4375rem]', tone.rule]}>
+    {
+      plan.features.map((feature) => (
+        <li class:list={['flex items-center gap-x-[0.625rem] text-[1rem] leading-[1.6] font-medium tracking-[-0.01875rem]', !feature.included && tone.excluded]}>
+          {feature.included ? (
+            <svg class="flex-none text-(--color-success,#2bd38b)" viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m4.5 10.5 3.5 3.5 7.5-8" />
+            </svg>
+          ) : (
+            <svg class="flex-none" viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+              <path d="m5.5 5.5 9 9m0-9-9 9" />
+            </svg>
+          )}
+          <span>
+            {feature.label}
+            {!feature.included && <span class="sr-only"> (not included)</span>}
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+  {
+    plan.cta && (
+      <a
+        class:list={[
+          'group/cta mt-auto inline-flex w-[14.625rem] flex-none self-center min-h-[4rem] items-center justify-center gap-x-[0.625rem] rounded-(--radius-button,12px) px-[1rem] text-[1rem] whitespace-nowrap leading-[1.6] font-semibold tracking-[-0.01875rem] no-underline transition-[translate,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[2px] focus-visible:outline-2 focus-visible:outline-offset-3 motion-reduce:transition-none motion-reduce:hover:translate-y-0',
+          tone.button,
+        ]}
+        href={plan.cta.href}
+      >
+        {plan.cta.label}
+        <span class="sr-only"> with the {plan.name}</span>
+        <svg
+          class="transition-[translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/cta:translate-x-[3px] motion-reduce:transition-none"
+          viewBox="0 0 16 16"
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 8h10M9 4l4 4-4 4" />
+        </svg>
+      </a>
+    )
+  }
+</article>

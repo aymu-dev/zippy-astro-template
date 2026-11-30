@@ -1,0 +1,135 @@
+---
+/**
+ * Story hero: the first section of a customer story page. The company logo
+ * (an invented glyph and wordmark, or an image), a large gradient title, the
+ * author (round photo, "With <name>," and role), a hairline rule and three
+ * large accent figures with captions. Left aligned on desktops; centred on
+ * phones, where the figures sit in a two-column grid. It starts at the very
+ * top of the page, under the absolute header, so its top padding includes
+ * the header's height.
+ *
+ * Styling is Tailwind utilities only. Colours, fonts and radii read the theme
+ * tokens with a fallback. Two islands: SectionMotion.tsx (client:load) plays
+ * the entrance (logo, title, author and figures rise 60px one after another)
+ * and CountUp.tsx (client:idle) counts each figure up from 0; the server HTML
+ * holds the final values. Without JavaScript or with reduced motion everything
+ * shows in place.
+ */
+import SectionMotion from './SectionMotion';
+import CountUp from './CountUp';
+import { motion } from './motion-classes';
+import { glyphs } from './logos';
+import { defaultAuthor, defaultCompany, defaultFigures, defaultTitle, type Author, type Company, type Figure } from './content';
+
+export type { Author, Company, Figure } from './content';
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Heading element for the title: h1 as the page's first section. */
+  headingLevel?: 'h1' | 'h2';
+  /** Company shown as the logo: a drawn glyph and wordmark, or `logo` (image URL) instead. */
+  company?: Company;
+  /** Story title. */
+  title?: string;
+  /** Author line; `photo` is a round portrait (omit for a neutral slot). */
+  author?: Author | null;
+  /** Word before the author's name. */
+  withLabel?: string;
+  /** Result figures (three in the design). */
+  figures?: Figure[];
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const {
+  id,
+  headingLevel = 'h1',
+  company = defaultCompany,
+  title = defaultTitle,
+  author = defaultAuthor,
+  withLabel = 'With',
+  figures = defaultFigures,
+  class: className,
+} = Astro.props;
+
+const Heading = headingLevel;
+const [first, ...rest] = glyphs[company.glyph ?? 'slant'];
+---
+
+<section
+  class:list={[
+    'bg-(--color-bg,#ffffff) pt-[3.625rem] pb-[3.75rem] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#0c1523) min-[810px]:pt-[6.5625rem] min-[1200px]:pb-[7.0625rem]',
+    className,
+  ]}
+  data-section="zippy-post-hero"
+  id={id}
+>
+  <div class="mx-auto w-[min(78.75rem,100%_-_3.75rem)]">
+    <div class="text-center min-[810px]:text-left">
+      <div class:list={['flex justify-center min-[810px]:justify-start', motion.rise]} data-enter data-stagger="hero">
+        {
+          company.logo ? (
+            <img class="block h-8 w-auto" src={company.logo} alt={company.name} height="32" fetchpriority="high" />
+          ) : (
+            <span class="inline-flex h-8 items-center gap-3 text-(--color-ink-strong,#070b18)">
+              <svg class="h-8 w-[2.6875rem] flex-none" viewBox="0 0 32 24" aria-hidden="true">
+                <path class="fill-(--color-accent,#4c3cff)" d={first} />
+                {rest.map((d) => <path class="fill-current" d={d} />)}
+              </svg>
+              <span class="text-[1.875rem] leading-none font-bold tracking-[-0.04em]">
+                {company.name}<span class="text-(--color-accent,#4c3cff)">.</span>
+              </span>
+            </span>
+          )
+        }
+      </div>
+      <div class:list={['mt-[1.5rem] min-[810px]:mt-[2.625rem]', motion.rise]} data-enter data-stagger="hero">
+        <Heading
+          class="m-0 inline-block max-w-[56.25rem] bg-[linear-gradient(282deg,var(--color-heading-to,#6a6d85)_0%,var(--color-heading-from,#0c0f23)_100%)] bg-clip-text pb-[0.06em] font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[2.625rem] leading-[1.2] font-bold tracking-[-0.04em] text-transparent min-[810px]:text-[4.5rem] min-[810px]:leading-[1.06] min-[810px]:tracking-[-0.05em] min-[1200px]:text-[5rem]"
+        >
+          {title}
+        </Heading>
+      </div>
+      {
+        author && (
+          <div
+            class:list={['mt-6 flex flex-col items-center gap-2.5 min-[810px]:mt-[2.375rem] min-[810px]:flex-row min-[810px]:items-start', motion.rise]}
+            data-enter
+            data-stagger="hero"
+          >
+            {author.photo ? (
+              <img class="size-[3.5625rem] flex-none rounded-full object-cover" src={author.photo.src} alt={author.photo.alt} width="57" height="57" fetchpriority="high" />
+            ) : (
+              <span class="size-[3.5625rem] flex-none rounded-full bg-(--color-surface-2,#eceff3)" aria-hidden="true" />
+            )}
+            <p class="m-0 text-[1.125rem] leading-[1.7] tracking-[-0.01875rem] text-(--color-ink-muted,#3b4147)">
+              {withLabel} {author.name},<br />
+              {author.role}
+            </p>
+          </div>
+        )
+      }
+    </div>
+    <hr class="m-0 mt-10 h-px border-0 bg-(--color-line,#e6e9ee) min-[810px]:mt-[5.9375rem]" />
+    <ul
+      class="m-0 mt-10 grid list-none grid-cols-2 gap-x-4 gap-y-4 p-0 min-[810px]:mt-[3.9375rem] min-[810px]:flex min-[810px]:flex-wrap min-[810px]:gap-x-16 min-[810px]:gap-y-10 min-[1200px]:gap-x-[8.75rem]"
+    >
+      {
+        figures.map((figure) => (
+          <li class:list={['m-0 flex flex-col gap-[0.6875rem]', motion.rise]} data-item="stat" data-enter data-stagger="figures">
+            <p
+              class="m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[2.625rem] leading-[1.2] font-bold tracking-[-0.04em] text-(--color-accent,#4c3cff) tabular-nums min-[810px]:text-[3.75rem] min-[1200px]:text-[4.5rem] min-[1200px]:tracking-[-0.1875rem]"
+              data-count
+            >
+              {figure.value}
+            </p>
+            <p class="m-0 max-w-[17.5rem] text-[1.125rem] leading-[1.7] font-medium tracking-[-0.01875rem] text-(--color-ink-muted,#3b4147)">{figure.label}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <SectionMotion client:load />
+  <CountUp client:idle />
+</section>

@@ -1,0 +1,48 @@
+---
+/**
+ * Round avatar inside a mockup: the photo when one is passed, otherwise a
+ * neutral grey circle with a head-and-shoulders glyph. Decorative (the mockups
+ * are aria-hidden), so the image has an empty alt.
+ */
+export type AvatarSize = 20 | 24 | 28 | 32 | 44 | 60 | 64 | 80;
+
+export interface Props {
+  /** Photo URL; without it a neutral circle is drawn. */
+  src?: string;
+  /** Diameter in px. */
+  size: AvatarSize;
+  class?: string;
+}
+
+const box: Record<AvatarSize, string> = {
+  20: 'h-5 w-5',
+  24: 'h-6 w-6',
+  28: 'h-7 w-7',
+  32: 'h-8 w-8',
+  44: 'h-11 w-11',
+  60: 'h-15 w-15',
+  64: 'h-16 w-16',
+  80: 'h-20 w-20',
+};
+
+const { src, size, class: className } = Astro.props;
+---
+
+{
+  src ? (
+    <img class:list={['block flex-none rounded-full object-cover', box[size], className]} src={src} alt="" width={size} height={size} loading="lazy" decoding="async" />
+  ) : (
+    <span
+      class:list={[
+        'flex flex-none items-end justify-center overflow-hidden rounded-full bg-(--color-surface-2,#eceff3) text-[color-mix(in_srgb,var(--color-ink-soft,#626a75)_40%,var(--color-surface-2,#eceff3))]',
+        box[size],
+        className,
+      ]}
+    >
+      <svg class="h-[78%] w-[78%]" viewBox="0 0 24 24" fill="currentColor">
+        <circle cx="12" cy="9" r="4.5" />
+        <path d="M3 24c0-5.2 4-9 9-9s9 3.8 9 9z" />
+      </svg>
+    </span>
+  )
+}

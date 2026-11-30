@@ -1,0 +1,105 @@
+---
+/**
+ * Page heading: the first section of an inner page. A large title filled with
+ * the dark-to-slate heading gradient, an optional small note line above it
+ * (such as a last-updated date) and an optional paragraph under it. Left
+ * aligned (plans, legal pages) or centred (stories, connections). It starts at
+ * the very top of the page, under the absolute header, so its top padding
+ * includes the header's height.
+ *
+ * Styling is Tailwind utilities only; the layout maps are literal strings in
+ * variants.ts. Colours and fonts read the theme tokens with a fallback, so the
+ * section also works in a project without them. SectionMotion.tsx (client:load)
+ * plays the entrance on load: note, title and text rise 60px and fade in one
+ * after another. Without JavaScript or with reduced motion everything shows in
+ * place.
+ */
+import SectionMotion from './SectionMotion';
+import { motion } from './motion-classes';
+import { defaultText, defaultTitle } from './content';
+import { aligns, bottoms, textWidths, tops, type Align, type Space } from './variants';
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Heading element for the title: h1 as the page's first section, h2 below another heading. */
+  headingLevel?: 'h1' | 'h2';
+  /** left: plans and legal pages. center: stories and connections pages. */
+  align?: Align;
+  /** Small line above the title (for example "Last revised on March 14, 2024"); empty hides it. */
+  note?: string;
+  /** Title lines, each on its own row from 810px. */
+  title?: string[];
+  /** Paragraph under the title; empty hides it. */
+  text?: string;
+  /** Space under the section from 810px: sm 71px, md 91px, lg 114px, xl 148px. */
+  space?: Space;
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const {
+  id,
+  headingLevel = 'h1',
+  align = 'left',
+  note = '',
+  title = defaultTitle,
+  text = defaultText,
+  space = 'lg',
+  class: className,
+} = Astro.props;
+
+const Heading = headingLevel;
+const top = note ? tops.note : tops[align];
+---
+
+<section
+  class:list={[
+    'bg-(--color-bg,#ffffff) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#0c1523)',
+    top,
+    bottoms[space],
+    className,
+  ]}
+  data-section="zippy-page-heading"
+  id={id}
+>
+  <div class:list={['mx-auto w-[min(78.75rem,100%_-_3.75rem)]', aligns[align]]}>
+    {
+      note && (
+        <p
+          class:list={['m-0 mb-6 text-[1rem] leading-[1.6] tracking-[-0.01875rem] text-(--color-ink-muted,#3b4147)', motion.rise]}
+          data-enter
+          data-stagger="heading"
+        >
+          {note}
+        </p>
+      )
+    }
+    <div class={motion.rise} data-enter data-stagger="heading">
+      <Heading
+        class:list={[
+          'm-0 inline-block bg-[linear-gradient(282deg,var(--color-heading-to,#6a6d85)_0%,var(--color-heading-from,#0c0f23)_100%)] bg-clip-text pb-[0.06em] font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[3.25rem] leading-[1.06] font-bold tracking-[-0.05em] text-transparent min-[810px]:text-[4.5rem] min-[1200px]:text-[5rem]',
+          align === 'left' && 'max-w-[52.75rem]',
+        ]}
+      >
+        {title.map((line, i) => <span class="min-[810px]:block">{i > 0 ? ` ${line}` : line}</span>)}
+      </Heading>
+    </div>
+    {
+      text && (
+        <p
+          class:list={[
+            'm-0 mt-[1.125rem] text-[1.125rem] leading-[1.7] tracking-[-0.01875rem] text-(--color-ink-muted,#3b4147)',
+            textWidths[align],
+            motion.rise,
+          ]}
+          data-enter
+          data-stagger="heading"
+        >
+          {text}
+        </p>
+      )
+    }
+  </div>
+  <SectionMotion client:load />
+</section>

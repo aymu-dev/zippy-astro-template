@@ -1,0 +1,104 @@
+---
+/**
+ * Split hero: a gradient title, a paragraph and a button on the left, and an
+ * analytics dashboard in a tablet frame on the right (drawn in HTML/SVG in
+ * ./mockups/AnalyticsDash.astro). The site header is laid over the top of the
+ * page, so the section starts at the top and its top padding includes the
+ * header height.
+ *
+ * Phones: the dashboard sits on top, scaled with CSS zoom, and the copy is
+ * centred under it. From 810px the dashboard shows at full size; from 1200px
+ * the two columns sit side by side.
+ *
+ * Styling is Tailwind utilities only (class strings in variants.ts). Colours,
+ * fonts and radii read the theme tokens with a fallback. No shadows or
+ * borders. SectionMotion.tsx (React island, client:load) plays the entrance
+ * on load: the copy rises line by line, the dashboard slides in from the right.
+ */
+import AnalyticsDash from './mockups/AnalyticsDash.astro';
+import SectionMotion from './SectionMotion';
+import { motion } from './motion-classes';
+import { defaultCta, defaultText, defaultTitle, type Link } from './content';
+import { button, buttonArrow, heading, paragraph } from './variants';
+
+export type { Link } from './content';
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Heading element for the title ('h1' on a page's first section). */
+  headingLevel?: 'h1' | 'h2';
+  /** Title, one item per line at desktop width (lines rewrap on phones). */
+  title?: string[];
+  /** Paragraph under the title; empty hides it. */
+  text?: string;
+  /** Button under the copy; null hides it. */
+  cta?: Link | null;
+  /** Product name shown in the dashboard sidebar. */
+  brand?: string;
+  /** Photo URL of the signed-in user in the dashboard; without it a neutral circle. */
+  avatar?: string;
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const {
+  id,
+  headingLevel = 'h1',
+  title = defaultTitle,
+  text = defaultText,
+  cta = defaultCta,
+  brand = 'Zippy',
+  avatar,
+  class: className,
+} = Astro.props;
+
+const Heading = headingLevel;
+---
+
+<section
+  class:list={[
+    'overflow-hidden bg-(--color-bg,#ffffff) pt-20 pb-[3.75rem] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#0c1523) min-[810px]:pt-[7.5rem] min-[1200px]:pt-[12.1875rem] min-[1200px]:pb-10',
+    className,
+  ]}
+  data-section="zippy-hero-split"
+  id={id}
+>
+  <div class="mx-auto grid w-[min(78.75rem,100%_-_3.75rem)] gap-10 min-[1200px]:grid-cols-[minmax(0,479px)_655px] min-[1200px]:items-center min-[1200px]:justify-between">
+    <div class:list={['flex justify-center min-[1200px]:order-2', motion.fromRight]} data-enter aria-hidden="true">
+      <div class="w-max [zoom:0.328] min-[480px]:[zoom:0.5] min-[810px]:[zoom:1]">
+        <AnalyticsDash brand={brand} avatar={avatar} />
+      </div>
+    </div>
+    <div class="min-w-0 text-center min-[1200px]:text-left">
+      <Heading class:list={[heading, motion.rise]} data-enter data-stagger="copy">
+        {
+          title.map((line, i) => (
+            <>
+              {i > 0 && (
+                <>
+                  <br class="max-[1199px]:hidden" />{' '}
+                </>
+              )}
+              {line}
+            </>
+          ))
+        }
+      </Heading>
+      {text && <p class:list={[paragraph, motion.rise]} data-enter data-stagger="copy">{text}</p>}
+      {
+        cta && (
+          <p class:list={['mt-[1.875rem] mb-0 min-[1200px]:mt-[2.3125rem]', motion.rise]} data-enter data-stagger="copy">
+            <a class={button} href={cta.href}>
+              {cta.label}
+              <svg class={buttonArrow} width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" />
+              </svg>
+            </a>
+          </p>
+        )
+      }
+    </div>
+  </div>
+  <SectionMotion client:load />
+</section>

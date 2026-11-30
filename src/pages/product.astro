@@ -1,0 +1,18 @@
+---
+// Product. Content: src/content/product.ts. Brand, menus and footer: src/data/site.ts.
+import SiteLayout from '../layouts/SiteLayout.astro';
+import HeroSplit from '../sections/hero-split/HeroSplit.astro';
+import FeatureTrio from '../sections/feature-trio/FeatureTrio.astro';
+import MockupSplit from '../sections/mockup-split/MockupSplit.astro';
+import QuoteSingle from '../sections/quote-single/QuoteSingle.astro';
+import * as page from '../content/product';
+---
+
+<SiteLayout {...page.seo}>
+  <HeroSplit {...page.hero} />
+  <FeatureTrio {...page.features} />
+  <MockupSplit {...page.team} />
+  <MockupSplit {...page.speed} />
+  <MockupSplit {...page.scale} />
+  <QuoteSingle {...page.quote} />
+</SiteLayout>

@@ -1,0 +1,114 @@
+---
+/**
+ * The hero's phone mockup, drawn in HTML at 441 × 900 (side buttons, a
+ * two-tone frame, a notch, a greeting with a bell and an avatar, a green
+ * balance card with the next card peeking in, page dots, and a grey panel of
+ * recent transactions). The hero shows its top 689 units and scales it with a
+ * transform. Text comes from mockup.ts; the avatar is optional (initials show
+ * without it). Decorative: aria-hidden. Surfaces are set apart by tone only.
+ */
+import { glyphs, phone, rows } from './mockup';
+
+export interface Props {
+  /** Avatar photo in the greeting row; omit for the initials. */
+  avatar?: string;
+}
+
+const { avatar } = Astro.props;
+const sideButton = 'absolute w-[0.1875rem] rounded-[2px] bg-(--color-ink-strong,#070b18)';
+---
+
+<div class="relative h-[56.25rem] w-[27.5625rem] select-none font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif)" aria-hidden="true">
+  <span class:list={[sideButton, 'top-[7.5rem] left-0 h-[1.875rem]']}></span>
+  <span class:list={[sideButton, 'top-[10.9375rem] left-0 h-[3.75rem]']}></span>
+  <span class:list={[sideButton, 'top-[15.3125rem] left-0 h-[3.75rem]']}></span>
+  <span class:list={[sideButton, 'top-[12.5rem] right-0 h-[5.9375rem]']}></span>
+  <div class="absolute inset-y-0 right-[0.1875rem] left-[0.1875rem] rounded-[4.375rem] bg-[color-mix(in_srgb,var(--color-ink-strong,#070b18)_70%,#ffffff)] p-[0.3125rem]">
+    <div class="size-full rounded-[4.0625rem] bg-(--color-ink-strong,#070b18) p-[1.0625rem]">
+      <div class="relative size-full overflow-hidden rounded-[3rem] bg-(--color-bg,#ffffff) text-(--color-ink,#0c1523)">
+        <span class="absolute top-0 left-1/2 z-1 h-[1.875rem] w-[12.8125rem] -translate-x-1/2 rounded-b-[1.25rem] bg-(--color-ink-strong,#070b18)"></span>
+        <div class="flex h-[1.125rem] items-center justify-between px-[2.625rem] pt-[1.25rem] text-[0.875rem] font-semibold">
+          <span>{phone.time}</span>
+          <span class="flex items-center gap-[0.3125rem]">
+            <svg viewBox="0 0 18 12" width="17" height="11"><path d="M1 11h2.5V8H1zm4.5 0H8V6H5.5zm4.5 0h2.5V3H10zm4.5 0H17V0h-2.5z" fill="currentColor" /></svg>
+            <svg viewBox="0 0 16 12" width="15" height="11"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.5 6.9a6.4 6.4 0 0 1 9 0l-1.4 1.4a4.4 4.4 0 0 0-6.2 0zM1 4.4a10 10 0 0 1 14 0l-1.4 1.4a8 8 0 0 0-11.2 0z" fill="currentColor" /></svg>
+            <svg viewBox="0 0 26 12" width="24" height="11"><rect x="0.5" y="0.5" width="22" height="11" rx="3" fill="none" stroke="currentColor" /><rect x="2" y="2" width="19" height="8" rx="1.5" fill="currentColor" /><path d="M24 4v4" stroke="currentColor" stroke-width="1.5" /></svg>
+          </span>
+        </div>
+        <div class="mt-[2.375rem] flex items-center justify-between pr-[1.25rem] pl-[1.8125rem]">
+          <span>
+            <span class="block text-[0.8125rem] leading-[1.4] text-(--color-ink-soft,#626a75)">{phone.greeting}</span>
+            <span class="mt-[0.375rem] block text-[1rem] leading-[1.3] font-semibold">{phone.user}</span>
+          </span>
+          <span class="flex items-center gap-[1.125rem]">
+            <span class="relative text-(--color-ink-soft,#626a75)">
+              <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 3a6 6 0 0 1 6 6v4l2 3H4l2-3V9a6 6 0 0 1 6-6zm-2 15h4a2 2 0 0 1-4 0z" fill="currentColor" /></svg>
+              <span class="absolute -top-px right-0 size-[0.4375rem] rounded-full bg-(--color-danger,#d14343)"></span>
+            </span>
+            {
+              avatar ? (
+                <img class="block size-[2.625rem] rounded-full object-cover" src={avatar} alt="" width="42" height="42" />
+              ) : (
+                <span class="grid size-[2.625rem] place-items-center rounded-full bg-(--color-accent-soft,#edebff) text-[0.875rem] font-semibold text-(--color-accent,#4c3cff)">
+                  {phone.initials}
+                </span>
+              )
+            }
+          </span>
+        </div>
+        <div class="mt-[1.6875rem] flex gap-[1.0625rem] pl-[1.875rem]">
+          <div class="relative h-[10.9375rem] w-[19.125rem] flex-none overflow-hidden rounded-[0.375rem] bg-(--color-success,#2bd38b) px-4 pt-[1.75rem] text-(--color-accent-ink,#ffffff)">
+            <span class="absolute -right-16 -bottom-24 size-60 rounded-full bg-[color-mix(in_srgb,var(--color-accent-ink,#ffffff)_8%,var(--color-success,#2bd38b))]"></span>
+            <span class="absolute top-[1.75rem] right-4 flex gap-[0.1875rem]">
+              <span class="size-[0.25rem] rounded-full bg-(--color-accent-ink,#ffffff)"></span>
+              <span class="size-[0.25rem] rounded-full bg-(--color-accent-ink,#ffffff)"></span>
+              <span class="size-[0.25rem] rounded-full bg-(--color-accent-ink,#ffffff)"></span>
+            </span>
+            <span class="relative block text-[1rem] leading-[1.2]">{phone.card.label}</span>
+            <span class="relative mt-[0.25rem] block text-[0.6875rem] opacity-90">{phone.card.date}</span>
+            <span class="relative mt-[1.75rem] block text-[1.5rem] leading-[1.2]">{phone.card.amount}</span>
+            <span class="relative mt-[0.25rem] flex items-end justify-between text-[0.6875rem]">
+              <span>{phone.card.trend}</span>
+              <span class="text-[0.9375rem] font-extrabold tracking-[-0.02em] italic">{phone.card.mark}</span>
+            </span>
+          </div>
+          <div class="h-[10rem] w-[9rem] flex-none self-center rounded-[0.375rem] bg-(--color-surface,#f5f7f9) px-4 pt-6">
+            <span class="block text-[0.875rem] font-medium">{phone.nextCard.label}</span>
+            <span class="block text-[0.6875rem] text-(--color-ink-soft,#626a75)">{phone.nextCard.date}</span>
+            <span class="mt-5 block text-[1.5rem] text-(--color-accent,#4c3cff)">{phone.nextCard.amount}</span>
+            <span class="block text-[0.6875rem] text-(--color-ink-soft,#626a75)">{phone.nextCard.trend}</span>
+          </div>
+        </div>
+        <div class="mt-[1.5625rem] flex justify-center gap-[0.375rem]">
+          <span class="h-1 w-[1.375rem] rounded-full bg-(--color-accent,#4c3cff)"></span>
+          <span class="size-1 rounded-full bg-(--color-line,#e6e9ee)"></span>
+          <span class="size-1 rounded-full bg-(--color-line,#e6e9ee)"></span>
+        </div>
+        <div class="mt-[1.3125rem] h-full bg-(--color-surface,#f5f7f9) px-[1.8125rem] pt-[1.75rem]">
+          <span class="block text-[0.875rem] leading-[1.4]">{phone.listTitle}</span>
+          <ul class="mx-0 mt-[0.9375rem] mb-0 list-none divide-y divide-(--color-line,#e6e9ee) rounded-[0.5rem] bg-(--color-surface-2,#eceff3) px-4 py-0">
+            {
+              rows.map((r) => (
+                <li class="flex h-[4.8125rem] items-center gap-[0.8125rem]">
+                  <span class="grid size-10 flex-none place-items-center rounded-[0.5rem] bg-(--color-accent-soft,#edebff) text-(--color-accent,#4c3cff)">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                      <path d={glyphs[r.glyph]} fill="currentColor" fill-rule="evenodd" />
+                    </svg>
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-[0.875rem] leading-[1.4]">{r.name}</span>
+                    <span class="block text-[0.75rem] leading-[1.5] text-(--color-ink-soft,#626a75)">{r.meta}</span>
+                  </span>
+                  <span class="text-right">
+                    <span class:list={['block text-[0.875rem] leading-[1.4]', r.income ? 'text-(--color-success-ink,#0b7a4b)' : 'text-(--color-danger,#d14343)']}>{r.amount}</span>
+                    <span class="block text-[0.75rem] leading-[1.5] text-(--color-ink-soft,#626a75)">{r.date}</span>
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

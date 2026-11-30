@@ -1,0 +1,54 @@
+/*
+ * Design tokens for Zippy: every colour, font and radius of the site.
+ *
+ * Change a value here and every page and section follows. `@theme static`
+ * emits each token both as a Tailwind utility (bg-surface, text-ink-muted,
+ * rounded-card, ...) and as a :root custom property. Sections read the custom
+ * properties with built-in fallbacks equal to these values, so a section copied
+ * into another project still renders, and adopts that project's look when it
+ * defines the same names. Keep the names; change the values.
+ *
+ * Contrast (WCAG AA, 4.5:1 for small text and buttons) was checked for every
+ * text/background pair these tokens produce; see .aymu/DESIGN_SYSTEM.md.
+ */
+@theme static {
+  /* Surfaces */
+  --color-bg: #ffffff;
+  --color-hero: #f3f7fa; /* hero bands (home 01, 02, 04) */
+  --color-surface: #f5f7f9; /* pricing band, panels, mockup cards, grey sections */
+  --color-surface-2: #eceff3; /* soft tiles inside mockups, form fields */
+  --color-line: #e6e9ee; /* table rows, footer rule, dividers */
+
+  /* Text */
+  --color-ink: #0c1523; /* headings and body text; also the dark band (home 03) */
+  --color-ink-strong: #070b18; /* navigation links; the dark footer (home 03) */
+  --color-ink-muted: #3b4147; /* secondary text (10.6:1 on white) */
+  --color-ink-soft: #626a75; /* captions inside mockups (5.4:1 on white) */
+
+  /* Brand */
+  --color-accent: #4c3cff; /* buttons, eyebrows, purple bands, featured plan */
+  --color-accent-ink: #ffffff;
+  --color-accent-light: #b4adff; /* accent text and focus rings on dark panels (8.9:1 on ink) */
+  --color-accent-soft: #edebff; /* tint behind icons and badges */
+  --color-success: #2bd38b; /* mockup balance card, check marks, progress bars (graphics only) */
+  --color-success-ink: #0b7a4b; /* green text such as +$32.00 (5.1:1 on white) */
+  --color-danger: #d14343; /* negative amounts in mockups, form errors */
+  --color-star: #f5a524; /* rating stars (graphics only) */
+
+  /* Heading fill: a dark-to-slate gradient clipped to the text, as in the design */
+  --color-heading-from: #0c0f23;
+  --color-heading-to: #6a6d85;
+
+  /* Type */
+  --font-display: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Radii */
+  --radius-button: 12px;
+  --radius-card: 10px; /* pricing, testimonial, story and integration cards */
+  --radius-panel: 20px; /* grey panels and mockup frames */
+  --radius-pill: 999px;
+
+  /* No shadow tokens: surfaces are separated by background tone only. */
+}

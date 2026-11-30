@@ -1,0 +1,109 @@
+---
+/**
+ * Testimonial trio: a centred gradient heading over three centred quotes, each
+ * with a round avatar on top and the name and role below. The cards line up on
+ * their centres, so a longer quote grows its card both ways; one card (the
+ * middle one by default) is highlighted with a soft grey tone instead of the
+ * usual lift shadow. Stacks into one column on phones.
+ *
+ * Styling is Tailwind utilities only. Colours, fonts and radii read the theme
+ * tokens with a fallback, so the section also works in a project without them.
+ * Avatars are optional: without one a neutral round slot with a small person
+ * glyph shows. SectionMotion.tsx (a React island, client:idle) fades the
+ * heading and the cards in from 60px lower, the cards one after another;
+ * without JavaScript everything simply shows.
+ */
+import SectionMotion from './SectionMotion';
+import { motion } from './motion-classes';
+import { defaultItems, defaultTitle } from './content';
+
+export interface Testimonial {
+  quote: string;
+  name: string;
+  role: string;
+  /** Round avatar photo (shown 90 × 90); omit for a neutral slot. */
+  avatar?: { src: string; alt: string };
+}
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Element of the section heading. */
+  headingLevel?: 'h2' | 'h3';
+  /** Heading, one string per line on wide screens. */
+  title?: string[];
+  /** The quotes (three in the design). */
+  items?: Testimonial[];
+  /** Index of the highlighted card; null highlights none. */
+  highlight?: number | null;
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const { id, headingLevel = 'h2', title = defaultTitle, items = defaultItems, highlight = 1, class: className } = Astro.props;
+const Heading = headingLevel;
+---
+
+<section
+  class:list={['bg-(--color-bg,#ffffff) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#0c1523)', className]}
+  data-section="zippy-testimonial-trio"
+  id={id}
+>
+  <div class="mx-auto w-[min(78.75rem,100%_-_3.75rem)] pt-[3.75rem] pb-[5.0625rem] min-[810px]:w-[min(78.75rem,100%_-_5.25rem)] min-[810px]:pt-[6.625rem] min-[810px]:pb-[6.1875rem]">
+    <Heading
+      class:list={[
+        'mx-auto my-0 w-fit max-w-full text-center font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[2.625rem] leading-[1.2] font-bold tracking-[-0.109375rem] [background-image:linear-gradient(282deg,var(--color-heading-to,#6a6d85)_0%,var(--color-heading-from,#0c0f23)_100%)] bg-clip-text text-transparent min-[810px]:text-[3.875rem] min-[810px]:tracking-[-0.16rem] min-[1200px]:text-[4.5rem] min-[1200px]:tracking-[-0.1875rem]',
+        motion.rise,
+      ]}
+      data-enter
+    >
+      {title.map((line) => (
+        <span class="min-[810px]:block">{line} </span>
+      ))}
+    </Heading>
+    <ul class="mx-0 mt-[2.5rem] mb-0 grid list-none items-center gap-[1.875rem] p-0 min-[810px]:mt-[5.8125rem] min-[810px]:grid-cols-3 min-[810px]:gap-[1.25rem] min-[1200px]:gap-[2.90625rem]">
+      {
+        items.map((t, i) => (
+          <li
+            class:list={[
+              'm-0 rounded-(--radius-card,10px) px-[1.375rem] py-[2.5rem] text-center min-[810px]:pb-[1.875rem]',
+              i === highlight ? 'bg-(--color-surface,#f5f7f9)' : 'bg-(--color-bg,#ffffff)',
+              motion.rise,
+            ]}
+            data-item="testimonial"
+            data-enter
+            data-stagger="testimonials"
+          >
+            <figure class="m-0">
+              {t.avatar ? (
+                <img
+                  class="mx-auto block size-[5.625rem] rounded-full object-cover"
+                  src={t.avatar.src}
+                  alt={t.avatar.alt}
+                  width="90"
+                  height="90"
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <span class="mx-auto grid size-[5.625rem] place-items-center rounded-full bg-(--color-surface-2,#eceff3) text-(--color-ink-soft,#626a75)" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="28" height="28">
+                    <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20a7.5 7.5 0 0 1 15 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                </span>
+              )}
+              <blockquote class="mx-0 mt-[1.75rem] mb-0">
+                <p class="m-0 text-[1.125rem] leading-[1.7] font-medium tracking-[-0.01875rem]">“{t.quote}”</p>
+              </blockquote>
+              <figcaption class="mt-[1.8125rem]">
+                <span class="block text-[1.125rem] leading-[1.5] font-semibold tracking-[-0.01875rem]">{t.name}</span>
+                <span class="mt-[0.3125rem] block text-[0.875rem] leading-[1.6] tracking-[-0.01875rem] text-(--color-ink-muted,#3b4147)">{t.role}</span>
+              </figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <SectionMotion client:idle />
+</section>

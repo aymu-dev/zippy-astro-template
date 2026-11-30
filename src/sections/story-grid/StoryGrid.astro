@@ -1,0 +1,84 @@
+---
+/**
+ * Story grid: a centred two-line gradient title over customer story cards in
+ * three columns (one column on phones, two on tablets). Each card shows an
+ * invented company logo, the story title (a link to the story page) and the
+ * author with avatar, name and role. Two tones: `band` (grey band, white
+ * cards; the stories page) and `plain` (white page, grey cards; under a story).
+ * Cards are separated from the page by tone only: no outline, no shadow.
+ *
+ * Styling is Tailwind utilities only; the tone and spacing maps are literal
+ * strings in variants.ts. Colours, fonts and radii read the theme tokens with a
+ * fallback. SectionMotion.tsx (client:idle) lets the title and the cards rise
+ * 60px into view, the cards one after another. Without JavaScript or with
+ * reduced motion everything shows in place.
+ */
+import SectionMotion from './SectionMotion';
+import StoryCard from './StoryCard.astro';
+import { motion } from './motion-classes';
+import { defaultStories, defaultTitle, type Story } from './content';
+import { spacings, titleGaps, tones, type Spacing, type Tone } from './variants';
+
+export type { Story } from './content';
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Heading element for the title; the card titles use the next level. */
+  headingLevel?: 'h2' | 'h3';
+  /** Title lines, each on its own row from 810px. */
+  title?: string[];
+  /** The story cards in order. */
+  stories?: Story[];
+  /** band: grey band with white cards. plain: white page with grey cards. */
+  tone?: Tone;
+  /** roomy: the stories page. compact: under a story. */
+  spacing?: Spacing;
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const {
+  id,
+  headingLevel = 'h2',
+  title = defaultTitle,
+  stories = defaultStories,
+  tone = 'band',
+  spacing = 'roomy',
+  class: className,
+} = Astro.props;
+
+const Heading = headingLevel;
+const cardLevel = headingLevel === 'h2' ? 'h3' : 'h4';
+---
+
+<section
+  class:list={[
+    'font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#0c1523)',
+    tones[tone].section,
+    spacings[spacing],
+    className,
+  ]}
+  data-section="zippy-story-grid"
+  id={id}
+>
+  <div class="mx-auto w-[min(78.75rem,100%_-_3.75rem)]">
+    <div class:list={['text-center', motion.rise]} data-enter>
+      <Heading
+        class="m-0 inline-block bg-[linear-gradient(282deg,var(--color-heading-to,#6a6d85)_0%,var(--color-heading-from,#0c0f23)_100%)] bg-clip-text pb-[0.06em] font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[2.625rem] leading-[1.2] font-bold tracking-[-0.04em] text-transparent min-[810px]:text-[3.75rem] min-[1200px]:text-[4.5rem] min-[1200px]:tracking-[-0.1875rem]"
+      >
+        {title.map((line, i) => <span class="min-[810px]:block">{i > 0 ? ` ${line}` : line}</span>)}
+      </Heading>
+    </div>
+    <ul class:list={['m-0 grid list-none grid-cols-1 gap-[1.5625rem] p-0 min-[810px]:grid-cols-2 min-[1200px]:grid-cols-3', titleGaps[spacing]]}>
+      {
+        stories.map((story) => (
+          <li class:list={['m-0', motion.rise]} data-item="post" data-enter data-stagger="cards">
+            <StoryCard story={story} surface={tones[tone].card} headingLevel={cardLevel} />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <SectionMotion client:idle />
+</section>

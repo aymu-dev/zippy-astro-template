@@ -1,0 +1,101 @@
+---
+/**
+ * Two-plan pricing: a grey band with the heading and a short text on the left
+ * and two white plan cards on the right (from 1200px). Each card has the plan
+ * name, a large price, a description, a purple button and a list of what the
+ * plan includes. Below 1200px the heading and text centre above the cards,
+ * which sit side by side from 810px and stack on phones.
+ *
+ * Styling is Tailwind utilities only; the shared class strings live in
+ * variants.ts. Colours, fonts and radii read the theme tokens with a fallback,
+ * so the section also works in a project without them. The cards are white on
+ * the grey band, set apart by tone only (no outline, no shadow).
+ * SectionMotion.tsx (a React island, client:idle) fades the heading and the
+ * cards in from 60px lower, the cards one after another; without JavaScript
+ * everything simply shows.
+ */
+import SectionMotion from './SectionMotion';
+import { motion } from './motion-classes';
+import { headingClass, ctaClass, ctaArrowClass } from './variants';
+import { defaultPlans, defaultText, defaultTitle } from './content';
+
+export interface Plan {
+  name: string;
+  /** Price as shown, e.g. "$199". */
+  price: string;
+  description: string;
+  cta: { label: string; href: string };
+  /** Small heading over the feature list; empty hides it. */
+  featuresTitle?: string;
+  features: string[];
+}
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Element of the section heading. */
+  headingLevel?: 'h1' | 'h2';
+  /** Heading, one string per line on wide screens. */
+  title?: string[];
+  /** Text under the heading; empty hides it. */
+  text?: string;
+  /** The plans (two in the design). */
+  plans?: Plan[];
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const { id, headingLevel = 'h2', title = defaultTitle, text = defaultText, plans = defaultPlans, class: className } = Astro.props;
+const Heading = headingLevel;
+const PlanName = headingLevel === 'h1' ? 'h2' : 'h3';
+---
+
+<section
+  class:list={[
+    'bg-(--color-surface,#f5f7f9) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#0c1523)',
+    className,
+  ]}
+  data-section="zippy-pricing-duo"
+  id={id}
+>
+  <div class="mx-auto grid w-[min(78.75rem,100%_-_3.75rem)] gap-10 py-[3.75rem] min-[810px]:w-[min(78.75rem,100%_-_5.25rem)] min-[810px]:gap-[3.125rem] min-[810px]:py-[6.25rem] min-[1200px]:grid-cols-[30.6875rem_42.5rem] min-[1200px]:justify-between min-[1200px]:gap-6 min-[1200px]:py-[8.5rem]">
+    <div class:list={['text-center min-[1200px]:text-left', motion.rise]} data-enter>
+      <Heading class={headingClass}>
+        {title.map((line) => (
+          <span class="min-[1200px]:block">{line} </span>
+        ))}
+      </Heading>
+      {
+        text && (
+          <p class="mx-auto mt-[0.625rem] mb-0 max-w-[43.6875rem] text-[1.125rem] leading-[1.7] tracking-[-0.01875rem] text-(--color-ink-muted,#3b4147) min-[1200px]:mx-0">
+            {text}
+          </p>
+        )
+      }
+    </div>
+    <ul class="m-0 grid list-none gap-6 p-0 min-[810px]:mx-auto min-[810px]:w-full min-[810px]:max-w-[47rem] min-[810px]:grid-cols-2 min-[1200px]:max-w-none">
+      {
+        plans.map((p) => (
+          <li class:list={['m-0 rounded-[0.9375rem] bg-(--color-bg,#ffffff) px-[1.875rem] pt-[1.875rem] pb-[1.8125rem]', motion.rise]} data-item="plan" data-enter data-stagger="plans">
+            <PlanName class="m-0 text-[1rem] leading-[1.6] font-semibold tracking-[-0.01875rem]">{p.name}</PlanName>
+            <p class="mx-0 mt-[0.6875rem] mb-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[3.5rem] leading-[1.1] font-semibold tracking-[-0.15625rem]">{p.price}</p>
+            <p class="mx-0 mt-[0.9375rem] mb-0 text-[1rem] leading-[1.6] tracking-[-0.01875rem] text-(--color-ink-muted,#3b4147)">{p.description}</p>
+            <a class={ctaClass} href={p.cta.href}>
+              {p.cta.label}
+              <svg class={ctaArrowClass} viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+            {p.featuresTitle && <p class="mx-0 mt-[1.625rem] mb-0 text-[1rem] leading-[1.6] font-semibold tracking-[-0.01875rem]">{p.featuresTitle}</p>}
+            <ul class="mx-0 mt-[1.125rem] mb-0 grid list-none gap-[0.625rem] p-0">
+              {p.features.map((f) => (
+                <li class="m-0 text-[1rem] leading-[1.6] tracking-[-0.01875rem] text-(--color-ink-muted,#3b4147)">{f}</li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <SectionMotion client:idle />
+</section>

@@ -1,0 +1,142 @@
+---
+/**
+ * App call-to-action: a purple half with a light gradient heading, a short
+ * text, two app store buttons and a star rating line, beside a full-height
+ * photo half on the right (from 810px). On phones the text half is centred
+ * and the photo is left out.
+ *
+ * Styling is Tailwind utilities only. Colours, fonts and radii read the theme
+ * tokens with a fallback, so the section also works in a project without them.
+ * The photo is optional: without one a neutral photo slot with a small image
+ * glyph fills the right half. SectionMotion.tsx (a React island, client:idle)
+ * slides the text half in from 60px left and fades the photo in; without
+ * JavaScript everything simply shows.
+ */
+import SectionMotion from './SectionMotion';
+import StoreButton from './StoreButton.astro';
+import { motion } from './motion-classes';
+import { defaultRating, defaultStores, defaultText, defaultTitle } from './content';
+
+export interface Store {
+  /** Small uppercase line above the store name. */
+  kicker: string;
+  /** Store name. */
+  label: string;
+  href: string;
+  /** Original glyph: a download arrow or a shopping bag. */
+  icon: 'download' | 'bag';
+}
+
+export interface Rating {
+  /** Line above the stars. */
+  title: string;
+  /** Score as shown, e.g. "4.4/5". */
+  score: string;
+  /** Review count as shown, e.g. "3,841 Reviews". */
+  reviews: string;
+  /** Number of filled stars (0 to 5). */
+  stars?: number;
+}
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Element of the heading. */
+  headingLevel?: 'h2' | 'h3';
+  /** Heading, one string per line on wide screens. */
+  title?: string[];
+  /** Text under the heading; empty hides it. */
+  text?: string;
+  /** Store buttons; an empty list hides the row. */
+  stores?: Store[];
+  /** Rating block; null hides it. */
+  rating?: Rating | null;
+  /** Photo for the right half (hidden on phones); omit for a neutral slot. */
+  photo?: { src: string; alt: string };
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const {
+  id,
+  headingLevel = 'h2',
+  title = defaultTitle,
+  text = defaultText,
+  stores = defaultStores,
+  rating = defaultRating,
+  photo,
+  class: className,
+} = Astro.props;
+const Heading = headingLevel;
+const filled = Math.max(0, Math.min(5, rating?.stars ?? 5));
+---
+
+<section
+  class:list={[
+    'grid overflow-hidden bg-(--color-accent,#4c3cff) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-accent-ink,#ffffff) min-[810px]:grid-cols-[1fr_41.5%] min-[1200px]:grid-cols-[1fr_49%]',
+    className,
+  ]}
+  data-section="zippy-app-cta"
+  id={id}
+>
+  <div class="w-full px-[1.875rem] pt-[3.75rem] pb-[3.8125rem] text-center min-[810px]:pt-[8.3125rem] min-[810px]:pr-10 min-[810px]:pb-[8.3125rem] min-[810px]:pl-[max(2.625rem,calc(50vw_-_39.375rem))] min-[810px]:text-left">
+    <div class:list={['mx-auto max-w-[39.8125rem] min-[810px]:mx-0', motion.fromLeft]} data-enter>
+      <Heading class="m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[2.625rem] leading-[1.2] font-bold tracking-[-0.109375rem] [background-image:linear-gradient(282deg,color-mix(in_srgb,var(--color-accent-ink,#ffffff)_78%,var(--color-accent,#4c3cff))_0%,color-mix(in_srgb,var(--color-accent-ink,#ffffff)_90%,var(--color-accent,#4c3cff))_100%)] bg-clip-text text-transparent min-[810px]:text-[3.875rem] min-[810px]:tracking-[-0.16rem] min-[1200px]:text-[4.5rem] min-[1200px]:tracking-[-0.1875rem]">
+        {title.map((line) => (
+          <span class="min-[810px]:block">{line} </span>
+        ))}
+      </Heading>
+      {text && <p class="mx-0 mt-[0.625rem] mb-0 text-[1.125rem] leading-[1.7] tracking-[-0.01875rem]">{text}</p>}
+      {
+        stores.length > 0 && (
+          <ul class="mx-0 mt-[2rem] mb-0 flex list-none flex-wrap justify-center gap-5 p-0 min-[810px]:mt-[3.625rem] min-[810px]:justify-start min-[810px]:pl-[0.4375rem]">
+            {stores.map((s) => (
+              <li class="m-0">
+                <StoreButton {...s} />
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      {
+        rating && (
+          <div class="mt-[2.4375rem] min-[810px]:mt-[3.6875rem]">
+            <p class="m-0 text-[1.125rem] leading-[1.7] font-semibold tracking-[-0.01875rem]">{rating.title}</p>
+            <p class="mx-0 mt-[0.5625rem] mb-0 flex items-center justify-center gap-[0.6875rem] text-[1rem] leading-[1.6] min-[810px]:mt-[0.625rem] min-[810px]:justify-start">
+              <span class="flex gap-[0.375rem]" role="img" aria-label={`${filled} out of 5 stars`}>
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <svg
+                    class:list={[i < filled ? 'text-(--color-star,#f5a524)' : 'text-[color-mix(in_srgb,var(--color-accent-ink,#ffffff)_35%,var(--color-accent,#4c3cff))]']}
+                    viewBox="0 0 16 15"
+                    width="16"
+                    height="15"
+                    aria-hidden="true"
+                  >
+                    <path d="m8 0 2.35 4.76 5.25.77-3.8 3.7.9 5.23L8 11.99l-4.7 2.47.9-5.23-3.8-3.7 5.25-.77z" fill="currentColor" />
+                  </svg>
+                ))}
+              </span>
+              <span>{rating.score}</span>
+              <span class="size-[0.375rem] rounded-full bg-(--color-accent-ink,#ffffff)" aria-hidden="true" />
+              <span>{rating.reviews}</span>
+            </p>
+          </div>
+        )
+      }
+    </div>
+  </div>
+  <div class:list={['relative hidden min-h-full min-[810px]:block', motion.fade]} data-enter>
+    {
+      photo ? (
+        <img class="absolute inset-0 block size-full object-cover" src={photo.src} alt={photo.alt} width="706" height="752" loading="lazy" decoding="async" />
+      ) : (
+        <span class="absolute inset-0 grid place-items-center bg-(--color-surface-2,#eceff3) text-(--color-ink-soft,#626a75)" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="32" height="32">
+            <path d="M4 5h16v14H4zM4 16l5-5 4 4 2.5-2.5L20 17M15.5 9.5h.01" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+      )
+    }
+  </div>
+  <SectionMotion client:idle />
+</section>

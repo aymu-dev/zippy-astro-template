@@ -1,0 +1,10 @@
+---
+// Page not found. Content: src/content/not-found.ts. Brand, menus and footer: src/data/site.ts.
+import SiteLayout from '../layouts/SiteLayout.astro';
+import NotFound from '../sections/not-found/NotFound.astro';
+import * as page from '../content/not-found';
+---
+
+<SiteLayout {...page.seo}>
+  <NotFound {...page.main} />
+</SiteLayout>

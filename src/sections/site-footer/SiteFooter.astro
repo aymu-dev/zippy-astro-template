@@ -1,0 +1,131 @@
+---
+/**
+ * Site footer: the logo, a short blurb and round social links on the left,
+ * three link columns on the right (16.25rem, 21.25rem and the rest), then a
+ * hairline rule and a centred copyright line. From 1200px the brand block and
+ * the columns sit side by side; from 810px to 1199px the columns sit in a row
+ * under the brand block; on phones everything stacks.
+ *
+ * Styling is Tailwind utilities only. Colours, fonts and radii read the theme
+ * tokens with a fallback, so the section also works in a project without them.
+ * The social links are grey circles set apart by tone (no ring). No JavaScript.
+ */
+import Logo from './Logo.astro';
+import SocialIcon from './SocialIcon.astro';
+import { defaultBlurb, defaultColumns, defaultCopyright, defaultSocials } from './content';
+
+export interface FooterLink {
+  label: string;
+  href: string;
+}
+
+export interface FooterColumn {
+  title: string;
+  links: FooterLink[];
+}
+
+export interface Social {
+  /** Accessible name of the link, e.g. "GitHub". */
+  label: string;
+  href: string;
+  /** Glyph: x, facebook, instagram, github or linkedin (anything else draws a link glyph). */
+  icon: string;
+}
+
+export interface Props {
+  /** Brand name, drawn as the wordmark next to the built-in mark. */
+  brand?: string;
+  /** Logo link target. */
+  homeHref?: string;
+  /** Logo image URL; without it the built-in Zippy mark is drawn. */
+  logoSrc?: string | null;
+  /** Short line under the logo; empty hides it. */
+  blurb?: string;
+  /** Link columns (three in the design). */
+  columns?: FooterColumn[];
+  /** Social links under the blurb; an empty list hides the row. */
+  socials?: Social[];
+  /** Copyright line under the rule. */
+  copyright?: string;
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const {
+  brand = 'Zippy',
+  homeHref = '/',
+  logoSrc = null,
+  blurb = defaultBlurb,
+  columns = defaultColumns,
+  socials = defaultSocials,
+  copyright = defaultCopyright,
+  class: className,
+} = Astro.props;
+
+const focusRing =
+  'focus-visible:rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent,#4c3cff)';
+---
+
+<footer
+  class:list={['bg-(--color-bg,#ffffff) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#0c1523)', className]}
+  data-section="zippy-site-footer"
+>
+  <div class="mx-auto w-[min(78.75rem,100%_-_3.75rem)] pt-[3.75rem] pb-[3.75rem] min-[810px]:w-[min(78.75rem,100%_-_5.25rem)] min-[810px]:pt-[6.875rem] min-[810px]:pb-[3.9375rem]">
+    <div class="grid gap-[2.5625rem] min-[810px]:gap-[3.75rem] min-[1200px]:grid-cols-[20.25rem_1fr] min-[1200px]:gap-[11.0625rem]">
+      <div>
+        <a class:list={['flex w-fit text-(--color-ink,#0c1523) no-underline', focusRing]} href={homeHref} aria-label={`${brand} home`}>
+          {logoSrc ? <img class="block h-8 w-auto" src={logoSrc} alt="" height="32" /> : <Logo brand={brand} />}
+        </a>
+        {blurb && <p class="mx-0 mt-[1.875rem] mb-0 max-w-[20.25rem] text-[1rem] leading-[1.6]">{blurb}</p>}
+        {
+          socials.length > 0 && (
+            <ul class="mx-0 mt-[1.8125rem] mb-0 flex list-none gap-3 p-0 min-[810px]:mt-[2.875rem]">
+              {socials.map((s) => (
+                <li class="m-0">
+                  <a
+                    class:list={[
+                      'grid size-7 place-items-center rounded-full bg-(--color-surface,#f5f7f9) text-(--color-ink,#0c1523) no-underline [transition:background-color_0.2s,color_0.2s] hover:bg-(--color-accent,#4c3cff) hover:text-(--color-accent-ink,#ffffff)',
+                      focusRing,
+                    ]}
+                    href={s.href}
+                    aria-label={s.label}
+                    rel="noopener"
+                    target="_blank"
+                  >
+                    <SocialIcon name={s.icon} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+      <nav class="grid gap-[1.875rem] min-[810px]:grid-cols-[16.25rem_21.25rem_1fr]" aria-label="Footer">
+        {
+          columns.map((col) => (
+            <div>
+              <h2 class="m-0 text-[1rem] leading-[1.6] font-semibold tracking-[-0.01875rem] text-(--color-ink,#0c1523)">{col.title}</h2>
+              <ul class="mx-0 mt-[1.9375rem] mb-0 grid list-none gap-[0.9375rem] p-0 min-[810px]:mt-[2rem] min-[810px]:gap-[1.75rem]">
+                {col.links.map((l) => (
+                  <li class="m-0">
+                    <a
+                      class:list={[
+                        'text-[1rem] leading-[1.6] font-medium tracking-[-0.01875rem] text-(--color-ink-muted,#3b4147) no-underline [transition:color_0.2s] hover:text-(--color-accent,#4c3cff)',
+                        focusRing,
+                      ]}
+                      href={l.href}
+                    >
+                      {l.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </nav>
+    </div>
+    <div class="mt-[2.5rem] h-px bg-(--color-line,#e6e9ee) min-[810px]:mt-[6rem]" aria-hidden="true"></div>
+    <p class="mx-0 mt-[2.5625rem] mb-0 text-center text-[1rem] leading-[1.6] tracking-[-0.01875rem] text-(--color-ink-muted,#3b4147)">{copyright}</p>
+  </div>
+</footer>

@@ -1,0 +1,80 @@
+---
+/**
+ * Not found: the only section of the 404 page. A huge "404" filled with the
+ * dark-to-slate heading gradient, a title and a short line of text, all
+ * centred. It starts at the very top of the page, under the absolute header,
+ * so its top padding includes the header's height.
+ *
+ * Styling is Tailwind utilities only. Colours and fonts read the theme tokens
+ * with a fallback. SectionMotion.tsx (client:load) plays the entrance on load:
+ * the code fades in, then the title and text rise 60px. Without JavaScript or
+ * with reduced motion everything shows in place.
+ */
+import SectionMotion from './SectionMotion';
+import { motion } from './motion-classes';
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Heading element for the title. */
+  headingLevel?: 'h1' | 'h2';
+  /** The large code above the title (decorative; screen readers skip it). */
+  code?: string;
+  title?: string;
+  text?: string;
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const {
+  id,
+  headingLevel = 'h1',
+  code = '404',
+  title = 'Page unavailable',
+  text = 'The page you tried to open does not exist here or has been moved somewhere else!',
+  class: className,
+} = Astro.props;
+
+const Heading = headingLevel;
+---
+
+<section
+  class:list={[
+    'bg-(--color-bg,#ffffff) pt-[6rem] pb-[9.875rem] text-center font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#0c1523) min-[810px]:pt-[8rem] min-[1200px]:pt-[10.4375rem] min-[1200px]:pb-[10.5625rem]',
+    className,
+  ]}
+  data-section="zippy-not-found"
+  id={id}
+>
+  <div class="mx-auto w-[min(78.75rem,100%_-_3.75rem)]">
+    <div class={motion.fade} data-enter data-stagger="page">
+      <p
+        class="m-0 inline-block bg-[linear-gradient(282deg,var(--color-heading-to,#6a6d85)_20%,var(--color-heading-from,#0c0f23)_80%)] bg-clip-text font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[10.375rem] leading-none font-medium tracking-[-0.05em] text-transparent min-[810px]:text-[18rem] min-[1200px]:text-[24rem]"
+        aria-hidden="true"
+      >
+        {code}
+      </p>
+    </div>
+    <Heading
+      class:list={[
+        'm-0 mt-[0.375rem] font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[2.25rem] leading-[1.1] font-semibold tracking-[-0.1rem] min-[810px]:mt-[0.9375rem] min-[810px]:text-[3.5rem] min-[810px]:tracking-[-0.15625rem]',
+        motion.rise,
+      ]}
+      data-enter
+      data-stagger="page"
+    >
+      {title}
+    </Heading>
+    <p
+      class:list={[
+        'mx-auto mt-[1.125rem] mb-0 max-w-[31.5rem] text-[1rem] leading-[1.7] tracking-[-0.01875rem] text-(--color-ink-muted,#3b4147) min-[810px]:mt-[1.1875rem] min-[810px]:text-[1.25rem]',
+        motion.rise,
+      ]}
+      data-enter
+      data-stagger="page"
+    >
+      {text}
+    </p>
+  </div>
+  <SectionMotion client:load />
+</section>

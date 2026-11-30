@@ -1,0 +1,36 @@
+---
+/**
+ * One cell value of the comparison table: a green check (included), a mark
+ * for "not included" (blank on wide screens, a red cross in the phone
+ * tables) or a short text value. Checks and crosses carry visually hidden text.
+ */
+export interface Props {
+  value: boolean | string;
+  /** Show a red cross for "not included" (the phone tables); otherwise leave it blank. */
+  cross?: boolean;
+}
+
+const { value, cross = false } = Astro.props;
+---
+
+{
+  value === true ? (
+    <>
+      <svg class="inline-block align-middle text-(--color-success,#2bd38b)" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m4.5 10.5 3.5 3.5 7.5-8" />
+      </svg>
+      <span class="sr-only">Included</span>
+    </>
+  ) : value === false ? (
+    <>
+      {cross && (
+        <svg class="inline-block align-middle text-(--color-danger,#d14343)" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path d="m5.5 5.5 9 9m0-9-9 9" />
+        </svg>
+      )}
+      <span class="sr-only">Not included</span>
+    </>
+  ) : (
+    <span class="font-medium">{value}</span>
+  )
+}

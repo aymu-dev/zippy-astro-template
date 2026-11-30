@@ -1,0 +1,119 @@
+---
+/**
+ * Steps accordion: an expenses phone mockup on the left and, on the right, a
+ * gradient heading, a short text and three numbered-free steps that open and
+ * close with a height animation (one open at a time; the first starts open).
+ * The two columns centre on each other. On phones the (smaller) phone sits on
+ * top and the heading and text centre above the steps. Without JavaScript
+ * every step stays open.
+ *
+ * Styling is Tailwind utilities only. Colours, fonts and radii read the theme
+ * tokens with a fallback, so the section also works in a project without them.
+ * The phone is drawn in HTML (PhoneExpenses.astro, text in mockup.ts) at
+ * 365 × 718 and scaled to 122 × 240 on phones. Two React islands:
+ * SectionMotion.tsx (client:idle) slides the phone in from the left and the
+ * text column up; Accordion.tsx (client:load) writes `data-state` on each step
+ * and `aria-expanded` on its button, which the utility variants read.
+ */
+import SectionMotion from './SectionMotion';
+import Accordion from './Accordion';
+import PhoneExpenses from './PhoneExpenses.astro';
+import { motion } from './motion-classes';
+import { defaultSteps, defaultText, defaultTitle } from './content';
+
+export interface Step {
+  title: string;
+  text: string;
+}
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Element of the heading (the step titles use the next level). */
+  headingLevel?: 'h2' | 'h3';
+  /** Heading, one string per line on wide screens. */
+  title?: string[];
+  /** Text under the heading; empty hides it. */
+  text?: string;
+  /** The steps (three in the design); the first starts open. */
+  steps?: Step[];
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const { id, headingLevel = 'h2', title = defaultTitle, text = defaultText, steps = defaultSteps, class: className } = Astro.props;
+const Heading = headingLevel;
+const StepTitle = headingLevel === 'h2' ? 'h3' : 'h4';
+const uid = `zsa${Math.random().toString(36).slice(2, 7)}`;
+---
+
+<section
+  class:list={['bg-(--color-bg,#ffffff) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#0c1523)', className]}
+  data-section="zippy-steps-accordion"
+  id={id}
+>
+  <div class="mx-auto grid w-[min(78.75rem,100%_-_3.75rem)] items-center gap-10 pt-[3.75rem] pb-[3.8125rem] min-[810px]:w-[min(78.75rem,100%_-_5.25rem)] min-[810px]:grid-cols-[1fr_1fr] min-[810px]:gap-10 min-[810px]:py-[8.4375rem] min-[1200px]:grid-cols-[33.8125rem_1fr] min-[1200px]:gap-[6.375rem] min-[1200px]:pb-[8.1875rem]">
+    <div class:list={['justify-self-center', motion.fromLeft]} data-enter>
+      <div class="relative h-[15rem] w-[7.625rem] min-[810px]:h-[44.875rem] min-[810px]:w-[22.8125rem]">
+        <div class="absolute top-0 left-0 origin-top-left scale-[0.3342] min-[810px]:scale-100">
+          <PhoneExpenses />
+        </div>
+      </div>
+    </div>
+    <div class:list={['min-[810px]:max-w-[33.0625rem]', motion.rise]} data-enter>
+      <Heading class="mx-auto my-0 w-fit max-w-full text-center font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[2.625rem] leading-[1.2] font-bold tracking-[-0.109375rem] [background-image:linear-gradient(282deg,var(--color-heading-to,#6a6d85)_0%,var(--color-heading-from,#0c0f23)_100%)] bg-clip-text text-transparent min-[810px]:mx-0 min-[810px]:text-left min-[810px]:text-[3.875rem] min-[810px]:tracking-[-0.16rem] min-[1200px]:text-[4.5rem] min-[1200px]:tracking-[-0.1875rem]">
+        {title.map((line) => (
+          <span class="min-[810px]:block">{line} </span>
+        ))}
+      </Heading>
+      {
+        text && (
+          <p class="mx-0 mt-[1.8125rem] mb-0 text-center text-[1.125rem] leading-[1.7] tracking-[-0.01875rem] text-(--color-ink-muted,#3b4147) min-[810px]:mt-[1.375rem] min-[810px]:text-left">
+            {text}
+          </p>
+        )
+      }
+      <div class="mt-[4.375rem] divide-y divide-(--color-line,#e6e9ee) min-[810px]:mt-[5.875rem]">
+        {
+          steps.map((s, i) => (
+            <div class="group/item pb-5" data-item="step" data-state={i === 0 ? 'open' : undefined}>
+              <StepTitle class="m-0 [font:inherit]">
+                <button
+                  type="button"
+                  class="group/q flex w-full cursor-pointer items-center gap-5 border-0 bg-transparent px-0 pt-5 pb-0 text-left text-[1.25rem] leading-[1.7] font-medium tracking-[-0.01875rem] text-(--color-ink,#0c1523) [transition:color_0.2s] hover:text-(--color-accent,#4c3cff) focus-visible:rounded-[8px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent,#4c3cff)"
+                  aria-expanded="true"
+                  aria-controls={`${uid}-a${i}`}
+                  id={`${uid}-q${i}`}
+                  data-q
+                >
+                  <svg
+                    class="size-7 flex-none [transform:rotate(180deg)] [transition:transform_0.35s_cubic-bezier(0.22,0.8,0.24,1)] group-aria-expanded/q:[transform:rotate(0deg)] motion-reduce:transition-none"
+                    viewBox="0 0 28 28"
+                    width="28"
+                    height="28"
+                    aria-hidden="true"
+                  >
+                    <path d="M7 17.5 14 10.5l7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <span>{s.title}</span>
+                </button>
+              </StepTitle>
+              <div
+                class="grid grid-rows-[1fr] [transition:grid-template-rows_0.38s_cubic-bezier(0.22,0.8,0.24,1)] group-data-[state=closed]/item:grid-rows-[0fr] motion-reduce:transition-none"
+                id={`${uid}-a${i}`}
+                role="region"
+                aria-labelledby={`${uid}-q${i}`}
+              >
+                <div class="min-h-0 overflow-hidden group-data-[state=closed]/item:invisible group-data-[state=closed]/item:[transition:visibility_0s_linear_0.38s]">
+                  <p class="mt-[0.625rem] mr-0 mb-0 ml-12 text-[1rem] leading-[1.6] text-(--color-ink-muted,#3b4147)">{s.text}</p>
+                </div>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+  <Accordion client:load />
+  <SectionMotion client:idle />
+</section>

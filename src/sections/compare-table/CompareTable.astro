@@ -1,0 +1,146 @@
+---
+/**
+ * Comparison table: a centred gradient title over a feature table with one
+ * column per plan (name and price in the header), checks or text values in
+ * the cells and a hairline under every row. From 810px it is one table of
+ * five equal columns (it scrolls sideways if the screen is too narrow for
+ * it); on phones each plan gets its own two-column table, stacked, where
+ * missing features show a red cross.
+ *
+ * Styling is Tailwind utilities only. Colours and fonts read the theme tokens
+ * with a fallback, so the section also works in a project without them.
+ * SectionMotion.tsx (a React island, client:idle) fades the title and the
+ * table in from 60px lower.
+ *
+ * Files in this folder:
+ *   content.ts          sample plans and rows (the defaults)
+ *   Value.astro         one cell value (check, cross or text)
+ *   SectionMotion.tsx, use-section-motion.ts, motion-classes.ts, reveal.ts   scroll entrances
+ */
+import SectionMotion from './SectionMotion';
+import Value from './Value.astro';
+import { motion } from './motion-classes';
+import { defaultPlans, defaultRows, defaultTitle } from './content';
+
+/** One plan column. */
+export interface ComparePlan {
+  name: string;
+  /** Price as shown, e.g. "$99/mo". */
+  price: string;
+}
+
+/** One feature row: a label and one value per plan (true, false or a short text). */
+export interface CompareRow {
+  label: string;
+  values: (boolean | string)[];
+}
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Heading element for the title. */
+  headingLevel?: 'h2' | 'h3';
+  /** Title lines (each on its own line from 810px). */
+  title?: string[];
+  /** Plan columns, in order. */
+  plans?: ComparePlan[];
+  /** Feature rows, in order. */
+  rows?: CompareRow[];
+  /** Visually hidden table caption for screen readers. */
+  caption?: string;
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const {
+  id,
+  headingLevel = 'h2',
+  title = defaultTitle,
+  plans = defaultPlans,
+  rows = defaultRows,
+  caption = 'Features included in each plan',
+  class: className,
+} = Astro.props;
+
+const Heading = headingLevel;
+---
+
+<section
+  class:list={[
+    'bg-(--color-bg,#ffffff) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#0c1523)',
+    className,
+  ]}
+  data-section="zippy-compare-table"
+  id={id}
+>
+  <div class="mx-auto w-[min(78.75rem,100%_-_3.75rem)] pb-[3.75rem] min-[810px]:w-[min(78.75rem,100%_-_5.25rem)] min-[810px]:pb-[8.5625rem]">
+    <div class:list={['text-center', motion.rise]} data-enter>
+      <Heading
+        class="m-0 inline-block bg-[linear-gradient(282deg,var(--color-heading-to,#6a6d85)_0%,var(--color-heading-from,#0c0f23)_100%)] bg-clip-text font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[2.625rem] leading-[1.2] font-bold tracking-[-0.109375rem] text-transparent min-[810px]:text-[3.875rem] min-[810px]:tracking-[-0.16rem] min-[1200px]:text-[4.5rem] min-[1200px]:tracking-[-0.1875rem]"
+      >
+        {title.map((line, i) => <span class="min-[810px]:block">{i > 0 ? ` ${line}` : line}</span>)}
+      </Heading>
+    </div>
+
+    <div class:list={['mt-[5.125rem] hidden overflow-x-auto min-[810px]:block', motion.rise]} data-enter>
+      <table class="w-full min-w-[45rem] table-fixed border-collapse text-[1rem] leading-[1.5]">
+        <caption class="sr-only">{caption}</caption>
+        <thead>
+          <tr>
+            <td class="p-0"></td>
+            {
+              plans.map((plan) => (
+                <th scope="col" class="px-[0.5rem] pt-[2.0625rem] pb-0 text-center align-top font-normal" data-item="plan">
+                  <span class="block font-semibold tracking-[-0.0125rem]">{plan.name}</span>
+                  <span class="mt-[0.625rem] block text-[1.25rem] leading-[1.5] font-semibold tracking-[-0.03125rem]">{plan.price}</span>
+                </th>
+              ))
+            }
+          </tr>
+        </thead>
+        <tbody>
+          {
+            rows.map((row) => (
+              <tr class="border-b border-solid border-(--color-line,#e6e9ee)" data-item="feature">
+                <th scope="row" class="py-[1.8125rem] pr-[1rem] text-left font-normal">
+                  {row.label}
+                </th>
+                {row.values.map((value) => (
+                  <td class="px-[0.5rem] py-[1.8125rem] text-center">
+                    <Value value={value} />
+                  </td>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-[5.125rem] flex flex-col gap-y-[1.4375rem] min-[810px]:hidden">
+      {
+        plans.map((plan, p) => (
+          <table class:list={['w-full table-fixed border-collapse text-[1rem] leading-[1.5]', motion.rise]} data-enter data-stagger="plans">
+            <caption class="pb-[1.25rem] text-left">
+              <span class="block font-semibold tracking-[-0.0125rem]">{plan.name}</span>
+              <span class="mt-[0.625rem] block text-[1.25rem] leading-[1.5] font-semibold tracking-[-0.03125rem]">{plan.price}</span>
+            </caption>
+            <tbody>
+              {rows.map((row) => (
+                <tr class="border-b border-solid border-(--color-line,#e6e9ee)">
+                  <th scope="row" class="py-[1.8125rem] pr-[0.75rem] text-left font-normal">
+                    {row.label}
+                  </th>
+                  <td class="py-[1.8125rem] text-center">
+                    <Value value={row.values[p] ?? false} cross />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ))
+      }
+    </div>
+  </div>
+  <SectionMotion client:idle />
+</section>
