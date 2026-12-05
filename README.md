@@ -193,8 +193,9 @@ site you already have, your AI coding tool can add it for you. Connect the [Aymu
 npx aymu add section <section id>
 ```
 
-You'll find the id and a ready prompt on each section's page on [aymu.dev](https://aymu.dev/templates/zippy?utm_source=github&utm_medium=readme&utm_campaign=zippy&utm_content=sections). A free
-Aymu account is enough for Zippy's sections. You see the planned file changes before anything is written.
+Browse [Zippy's sections on aymu.dev](https://aymu.dev/library/sections?template=zippy&utm_source=github&utm_medium=readme&utm_campaign=zippy&utm_content=sections). Sign in with a free
+account and each section's page gives you its install command and a ready prompt. You see the planned file
+changes before anything is written.
 
 ## Deploy
 
