@@ -183,10 +183,36 @@ Sections with an island list `@astrojs/react`, `react` and `react-dom` in `secti
 To reuse a section elsewhere, copy its folder (for example to `src/components/<name>/`), import the
 component and pass your own props.
 
+## Add one section to another project
+
+Every section in Zippy is also its own product on Aymu. If you only want the pricing table or the hero in a
+site you already have, your AI coding tool can add it for you. Connect the [Aymu MCP server](https://aymu.dev/mcp?utm_source=github&utm_medium=readme&utm_campaign=zippy&utm_content=mcp)
+(it signs you in through your browser, no API key) or run:
+
+```bash
+npx aymu add section <section id>
+```
+
+You'll find the id and a ready prompt on each section's page on [aymu.dev](https://aymu.dev/templates/zippy?utm_source=github&utm_medium=readme&utm_campaign=zippy&utm_content=sections). A free
+Aymu account is enough for Zippy's sections. You see the planned file changes before anything is written.
+
 ## Deploy
 
 `pnpm build` writes a static site to `dist/`. Upload that folder to any static host. Set `site` in
 `astro.config.mjs` first.
+
+## More templates in this style
+
+Zippy is free. These paid templates on Aymu have a similar look, and come with the same section by section
+install.
+
+<table><tr>
+<td width="33%" valign="top"><a href="https://aymu.dev/templates/appy?utm_source=github&utm_medium=readme&utm_campaign=zippy&utm_content=more-appy"><img src="https://media.aymu.dev/media/ast_01m8dwmw0ne830c77m3hm32jsa/1280.png" alt="Appy Astro template"></a><br><b>Appy</b><br>Finance app site built around phone mockups</td>
+<td width="33%" valign="top"><a href="https://aymu.dev/templates/boost?utm_source=github&utm_medium=readme&utm_campaign=zippy&utm_content=more-boost"><img src="https://media.aymu.dev/media/ast_01m8dxe55c5vyzj4g9nw91vrgp/1280.png" alt="Boost Astro template"></a><br><b>Boost</b><br>Fintech SaaS in deep green, with three home layouts</td>
+<td width="33%" valign="top"><a href="https://aymu.dev/templates/tasky?utm_source=github&utm_medium=readme&utm_campaign=zippy&utm_content=more-tasky"><img src="https://media.aymu.dev/media/ast_01m8e40z7f3f2xnyz1dfzd9xj0/1280.png" alt="Tasky Astro template"></a><br><b>Tasky</b><br>Bright task app SaaS with dashboard mockups</td>
+</tr></table>
+
+See all of them at [aymu.dev](https://aymu.dev/?utm_source=github&utm_medium=readme&utm_campaign=zippy&utm_content=more-all).
 
 ## Licence
 
